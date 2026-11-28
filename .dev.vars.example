@@ -1,0 +1,7 @@
+# Salin file ini menjadi `.dev.vars` untuk pengembangan lokal:
+#   cp .dev.vars.example .dev.vars
+# File `.dev.vars` TIDAK boleh di-commit (sudah ada di .gitignore).
+#
+# Isi dengan teks acak yang panjang (minimal 32 karakter). Bisa dibuat dengan:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=ganti-dengan-teks-acak-minimal-32-karakter

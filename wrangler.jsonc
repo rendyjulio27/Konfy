@@ -1,0 +1,28 @@
+{
+  // Konfigurasi Cloudflare Workers (CLAUDE.md bagian 3).
+  // Worker (Hono) melayani /api/*. Frontend (hasil `npm run build`) disajikan sebagai static assets.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "konfy",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2025-09-01",
+
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "konfy-db",
+      // GANTI database_id ini dengan hasil `npx wrangler d1 create konfy-db` SEBELUM deploy.
+      // Untuk pengembangan lokal (--local), nilai sementara ini sudah cukup.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+
+  // RAHASIA (mis. SESSION_SECRET) JANGAN ditulis di sini. Repo ini publik.
+  //  - Lokal : taruh di file .dev.vars (sudah di-.gitignore, contoh: .dev.vars.example)
+  //  - Produksi: npx wrangler secret put SESSION_SECRET
+}

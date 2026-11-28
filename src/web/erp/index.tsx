@@ -1,0 +1,21 @@
+import type { KelompokMenu } from '../components/menu';
+
+/**
+ * Menu & halaman modul ERP: Keuangan (Tugas 3). Folder ini hanya diubah oleh PIC Tugas 3.
+ * Untuk mengerjakan sub-menu: buat komponen halamannya di folder ini, lalu isi `halaman`
+ * pada butir menunya, mis.  halaman: <RingkasanKeuangan />
+ * Sub-menu mengikuti CLAUDE.md bagian 8.
+ */
+export const menuErp: KelompokMenu = {
+  judul: 'ERP · Keuangan',
+  butir: [
+    { label: 'Ringkasan Keuangan', jalur: '/erp', fungsi: 'Pendapatan, HPP, biaya, laba bersih & margin; filter hari/bulan/kuartal.' },
+    { label: 'Pendapatan', jalur: '/erp/pendapatan', fungsi: 'Pemasukan per pesanan, otomatis dari CRM.' },
+    { label: 'HPP per Pesanan', jalur: '/erp/hpp', fungsi: 'Rincian bahan terpakai × harga → HPP & laba kotor tiap pesanan.' },
+    { label: 'Biaya Operasional', jalur: '/erp/biaya', fungsi: 'Otomatis: komisi staff & dropper. Manual: alat, iklan, lain-lain + foto nota.' },
+    { label: 'Arus Kas', jalur: '/erp/arus-kas', fungsi: 'Uang masuk vs keluar (termasuk pembelian bahan).' },
+    { label: 'Laporan Laba-Rugi', jalur: '/erp/laba-rugi', fungsi: 'Per periode, bisa diunduh (Excel/CSV).' },
+    { label: 'Margin per Layanan', jalur: '/erp/margin', fungsi: 'Harga, HPP rata-rata, margin %; peringatan & simulasi harga.' },
+  ],
+};
+export const picErp = 'PIC Tugas 3 (ERP)';

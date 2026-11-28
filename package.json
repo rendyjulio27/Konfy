@@ -8,6 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "predev": "node scripts/siapkan-dev.mjs",
     "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "wrangler dev --local --port 8787",
     "dev:web": "vite",

@@ -1,0 +1,17 @@
+import { Hono } from 'hono';
+import type { AppEnv } from '../shared/env';
+
+/**
+ * API modul ERP: Keuangan (Tugas 3). Dipasang di /api/erp.
+ * Folder ini hanya diubah oleh PIC Tugas 3.
+ *
+ * Yang harus disediakan (CLAUDE.md bagian 8 & 9; tipe di ../shared/kontrak.ts):
+ *   - ringkasan keuangan, pendapatan, HPP per pesanan, biaya operasional,
+ *     arus kas, laporan laba-rugi, margin per layanan
+ *   - CatatPendapatan, CatatHpp, BatalkanPendapatan, CatatBiayaGaransi
+ * Tabel: pendapatan, hpp_pesanan, biaya, kategori_biaya, target_margin, komisi_staff.
+ * View bantu: v_arus_kas, v_laba_pesanan. Semua rute di sini sudah dilindungi login.
+ */
+export const erp = new Hono<AppEnv>();
+
+erp.get('/ping', (c) => c.json({ modul: 'erp', status: 'kerangka', pengguna: c.get('pengguna').username }));

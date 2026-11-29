@@ -1,5 +1,6 @@
 import type { KelompokMenu } from '../components/menu';
 import { HalamanPendapatan } from './Pendapatan';
+import { HalamanHpp } from './Hpp';
 
 /**
  * Menu & halaman modul ERP: Keuangan (Tugas 3). Folder ini hanya diubah oleh PIC Tugas 3.
@@ -17,7 +18,7 @@ export const menuErp: KelompokMenu = {
       fungsi: 'Pemasukan per pesanan, otomatis dari CRM.',
       halaman: <HalamanPendapatan />,
     },
-    { label: 'HPP per Pesanan', jalur: '/erp/hpp', fungsi: 'Rincian bahan terpakai × harga → HPP & laba kotor tiap pesanan.' },
+    { label: 'HPP per Pesanan', jalur: '/erp/hpp', fungsi: 'Rincian bahan terpakai × harga → HPP & laba kotor tiap pesanan.', halaman: <HalamanHpp /> },
     { label: 'Biaya Operasional', jalur: '/erp/biaya', fungsi: 'Otomatis: komisi staff & dropper. Manual: alat, iklan, lain-lain + foto nota.' },
     { label: 'Arus Kas', jalur: '/erp/arus-kas', fungsi: 'Uang masuk vs keluar (termasuk pembelian bahan).' },
     { label: 'Laporan Laba-Rugi', jalur: '/erp/laba-rugi', fungsi: 'Per periode, bisa diunduh (Excel/CSV).' },

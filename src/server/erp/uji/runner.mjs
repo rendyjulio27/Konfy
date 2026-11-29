@@ -337,7 +337,33 @@ async function jalankanUji() {
   }
   console.log("\n\u{1F389} SELURUH SKENARIO PENGUJIAN SELESAI DENGAN SUKSES!");
 }
-jalankanUji().catch((err) => {
-  console.error("Pengujian gagal dengan galat:", err);
-  process.exit(1);
-});
+async function ujiAtomisitas() {
+  console.log("\n--- UJI ATOMISITAS BENTROK GARANSI ---");
+  const hppAwal = rawDb.prepare("SELECT COUNT(*) as c FROM hpp_pesanan").get();
+  const biayaAwal = rawDb.prepare("SELECT COUNT(*) as c FROM biaya").get();
+  console.log(`Jumlah baris SEBELUM bentrok: hpp_pesanan = ${hppAwal.c}, biaya = ${biayaAwal.c}`);
+  const mockClash = [
+    { bahanId: 4, kode: "SABUN", nama: "Sabun Formula Konfy", jumlah: 20, hargaPerSatuan: 17.5, nilai: 350 }
+  ];
+  try {
+    await catatBiayaGaransi(k, 1, mockClash);
+    console.error("\u274C Harusnya gagal (bentrok UNIQUE) tapi berhasil.");
+  } catch (err) {
+    console.log(`\u2705 Galat tertangkap: ${err.message}`);
+  }
+  const hppAkhir = rawDb.prepare("SELECT COUNT(*) as c FROM hpp_pesanan").get();
+  const biayaAkhir = rawDb.prepare("SELECT COUNT(*) as c FROM biaya").get();
+  console.log(`Jumlah baris SESUDAH bentrok: hpp_pesanan = ${hppAkhir.c}, biaya = ${biayaAkhir.c}`);
+  if (hppAwal.c === hppAkhir.c && biayaAwal.c === biayaAkhir.c) {
+    console.log("\u2705 BUKTI ATOMISITAS: Tidak ada satu pun baris tertulis setengah (0 baris bertambah)!");
+  } else {
+    console.error("\u274C Data tertulis sebagian!");
+    process.exitCode = 1;
+  }
+}
+jalankanUji()
+  .then(() => ujiAtomisitas())
+  .catch((err) => {
+    console.error("Pengujian gagal dengan galat:", err);
+    process.exit(1);
+  });

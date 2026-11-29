@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
+import { rutePendapatan } from './pendapatan';
 
 /**
  * API modul ERP: Keuangan (Tugas 3). Dipasang di /api/erp.
@@ -16,5 +17,8 @@ export const erp = new Hono<AppEnv>();
 
 // Ekspor fungsi kontrak ERP untuk integrasi (Tugas 6)
 export { catatPendapatan, catatHpp, batalkanPendapatan, catatBiayaGaransi } from './kontrak';
+
+// Rute sub-menu ERP
+erp.route('/pendapatan', rutePendapatan);
 
 erp.get('/ping', (c) => c.json({ modul: 'erp', status: 'kerangka', pengguna: c.get('pengguna').username }));

@@ -14,4 +14,7 @@ import type { AppEnv } from '../shared/env';
  */
 export const erp = new Hono<AppEnv>();
 
+// Ekspor fungsi kontrak ERP untuk integrasi (Tugas 6)
+export { catatPendapatan, catatHpp, batalkanPendapatan, catatBiayaGaransi } from './kontrak';
+
 erp.get('/ping', (c) => c.json({ modul: 'erp', status: 'kerangka', pengguna: c.get('pengguna').username }));

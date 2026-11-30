@@ -4,6 +4,8 @@ import { rutePendapatan } from './pendapatan';
 import { ruteHpp } from './hpp';
 import { ruteBiaya } from './biaya';
 import { ruteArusKas } from './arus-kas';
+import { ruteRingkasan } from './ringkasan';
+import { ruteLabaRugi } from './laba-rugi';
 
 /**
  * API modul ERP: Keuangan (Tugas 3). Dipasang di /api/erp.
@@ -26,5 +28,7 @@ erp.route('/pendapatan', rutePendapatan);
 erp.route('/hpp', ruteHpp);
 erp.route('/biaya', ruteBiaya);
 erp.route('/arus-kas', ruteArusKas);
+erp.route('/ringkasan', ruteRingkasan);
+erp.route('/laba-rugi', ruteLabaRugi);
 
 erp.get('/ping', (c) => c.json({ modul: 'erp', status: 'kerangka', pengguna: c.get('pengguna').username }));

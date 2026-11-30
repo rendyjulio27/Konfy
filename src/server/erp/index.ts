@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
 import { rutePendapatan } from './pendapatan';
 import { ruteHpp } from './hpp';
+import { ruteBiaya } from './biaya';
 
 /**
  * API modul ERP: Keuangan (Tugas 3). Dipasang di /api/erp.
@@ -22,5 +23,6 @@ export { catatPendapatan, catatHpp, batalkanPendapatan, catatBiayaGaransi } from
 // Rute sub-menu ERP
 erp.route('/pendapatan', rutePendapatan);
 erp.route('/hpp', ruteHpp);
+erp.route('/biaya', ruteBiaya);
 
 erp.get('/ping', (c) => c.json({ modul: 'erp', status: 'kerangka', pengguna: c.get('pengguna').username }));

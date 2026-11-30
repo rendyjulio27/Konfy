@@ -5,6 +5,7 @@ import { HalamanBiaya } from './Biaya';
 import { HalamanArusKas } from './ArusKas';
 import { HalamanRingkasan } from './Ringkasan';
 import { HalamanLabaRugi } from './LabaRugi';
+import { HalamanMargin } from './Margin';
 
 /**
  * Menu & halaman modul ERP: Keuangan (Tugas 3). Folder ini hanya diubah oleh PIC Tugas 3.
@@ -36,7 +37,7 @@ export const menuErp: KelompokMenu = {
       fungsi: 'Per periode, bisa diunduh (Excel/CSV).',
       halaman: <HalamanLabaRugi />,
     },
-    { label: 'Margin per Layanan', jalur: '/erp/margin', fungsi: 'Harga, HPP rata-rata, margin %; peringatan & simulasi harga.' },
+    { label: 'Margin per Layanan', jalur: '/erp/margin', fungsi: 'Harga, HPP rata-rata, margin %; peringatan & simulasi harga.', halaman: <HalamanMargin /> },
   ],
 };
 export const picErp = 'Rendy (ERP)';

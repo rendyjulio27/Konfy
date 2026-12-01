@@ -1,5 +1,12 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
+import { rutePendapatan } from './pendapatan';
+import { ruteHpp } from './hpp';
+import { ruteBiaya } from './biaya';
+import { ruteArusKas } from './arus-kas';
+import { ruteRingkasan } from './ringkasan';
+import { ruteLabaRugi } from './laba-rugi';
+import { ruteMargin } from './margin';
 
 /**
  * API modul ERP: Keuangan (Tugas 3). Dipasang di /api/erp.
@@ -13,5 +20,17 @@ import type { AppEnv } from '../shared/env';
  * View bantu: v_arus_kas, v_laba_pesanan. Semua rute di sini sudah dilindungi login.
  */
 export const erp = new Hono<AppEnv>();
+
+// Ekspor fungsi kontrak ERP untuk integrasi (Tugas 6)
+export { catatPendapatan, catatHpp, batalkanPendapatan, catatBiayaGaransi } from './kontrak';
+
+// Rute sub-menu ERP
+erp.route('/pendapatan', rutePendapatan);
+erp.route('/hpp', ruteHpp);
+erp.route('/biaya', ruteBiaya);
+erp.route('/arus-kas', ruteArusKas);
+erp.route('/ringkasan', ruteRingkasan);
+erp.route('/laba-rugi', ruteLabaRugi);
+erp.route('/margin', ruteMargin);
 
 erp.get('/ping', (c) => c.json({ modul: 'erp', status: 'kerangka', pengguna: c.get('pengguna').username }));

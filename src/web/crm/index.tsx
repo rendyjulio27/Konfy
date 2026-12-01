@@ -1,17 +1,29 @@
 import type { KelompokMenu } from '../components/menu';
+import { DaftarPesanan } from './DaftarPesanan';
+import { DetailPesanan } from './DetailPesanan';
 
 /**
  * Menu & halaman modul CRM: Pesanan & Pelanggan (Tugas 5). Folder ini hanya diubah oleh PIC Tugas 5.
- * Untuk mengerjakan sub-menu: buat komponen halamannya di folder ini, lalu isi `halaman`
- * pada butir menunya, mis.  halaman: <DaftarPesanan />
- * Sub-menu mengikuti CLAUDE.md bagian 8 (nama sub-menu CRM belum baku; sesuaikan bila perlu).
+ * Sub-menu disepakati kelompok (5 butir). Butir tanpa `halaman` memakai halaman kerangka sampai dikerjakan.
  */
 export const menuCrm: KelompokMenu = {
   judul: 'CRM · Pesanan & Pelanggan',
   butir: [
-    { label: 'Daftar Pesanan', jalur: '/crm', fungsi: 'Daftar pesanan, status sesuai tahapan, dan pengubahan status untuk simulasi alur.' },
-    { label: 'Detail Pesanan', jalur: '/crm/detail', fungsi: 'Item, tingkat kotor, add-on, total bayar, diskon/voucher/referral.' },
+    {
+      label: 'Daftar Pesanan',
+      jalur: '/crm',
+      fungsi: 'Daftar pesanan, status sesuai tahapan, dan pengubahan status untuk simulasi alur.',
+      halaman: <DaftarPesanan />,
+    },
+    {
+      label: 'Detail Pesanan',
+      jalur: '/crm/detail',
+      fungsi: 'Item, tingkat kotor, add-on, total bayar, diskon/voucher/referral.',
+      halaman: <DetailPesanan />,
+    },
     { label: 'Pelanggan', jalur: '/crm/pelanggan', fungsi: 'Data pelanggan dan riwayat pesanan.' },
+    { label: 'Ulasan & Garansi', jalur: '/crm/garansi', fungsi: 'Klaim cuci ulang (jatah 1x per pesanan) dan ulasan pelanggan.' },
+    { label: 'Segmentasi Pelanggan', jalur: '/crm/segmentasi', fungsi: 'Pelanggan aktif, belum kembali >60 hari, dan layanan favorit.' },
   ],
 };
 export const picCrm = 'PIC Tugas 5 (CRM)';

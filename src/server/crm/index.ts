@@ -1,5 +1,7 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
+import { rutePesanan } from './pesanan';
+import { ruteDetailPesanan } from './detail';
 
 /**
  * API modul CRM: Pesanan & Pelanggan (Tugas 5). Dipasang di /api/crm.
@@ -13,4 +15,7 @@ import type { AppEnv } from '../shared/env';
  */
 export const crm = new Hono<AppEnv>();
 
-crm.get('/ping', (c) => c.json({ modul: 'crm', status: 'kerangka', pengguna: c.get('pengguna').username }));
+crm.route('/pesanan', rutePesanan);
+crm.route('/pesanan', ruteDetailPesanan);
+
+crm.get('/ping', (c) => c.json({ modul: 'crm', status: 'berjalan', pengguna: c.get('pengguna').username }));

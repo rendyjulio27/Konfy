@@ -21,6 +21,21 @@ function normalisasiTanggal(tanggalTeks) {
   return tanggalTeks.substring(0, 10);
 }
 var catatPendapatan = async (k2, idPesanan) => {
+  const pesanan = await satu(
+    k2.db,
+    `SELECT id, jenis, tanggal_bayar, tanggal_pesan, subtotal, diskon_promo, diskon_voucher,
+            diskon_referral, biaya_layanan, total_bayar, status_pembayaran
+     FROM pesanan WHERE id = ?`,
+    idPesanan
+  );
+  if (!pesanan) {
+    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
+  }
+  if (pesanan.jenis === "cuci_ulang") {
+    throw new Error(
+      `Tidak dapat mencatat pendapatan untuk pesanan ID ${idPesanan}: pesanan berjenis 'cuci_ulang' (garansi) tidak menghasilkan pendapatan. Gunakan catatBiayaGaransi untuk mencatat biaya garansi.`
+    );
+  }
   const sudahAda = await satu(
     k2.db,
     "SELECT id, status FROM pendapatan WHERE pesanan_id = ?",
@@ -28,16 +43,6 @@ var catatPendapatan = async (k2, idPesanan) => {
   );
   if (sudahAda) {
     return;
-  }
-  const pesanan = await satu(
-    k2.db,
-    `SELECT id, tanggal_bayar, tanggal_pesan, subtotal, diskon_promo, diskon_voucher,
-            diskon_referral, biaya_layanan, total_bayar, status_pembayaran
-     FROM pesanan WHERE id = ?`,
-    idPesanan
-  );
-  if (!pesanan) {
-    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
   }
   if (pesanan.status_pembayaran !== "lunas") {
     throw new Error(
@@ -54,6 +59,19 @@ var catatPendapatan = async (k2, idPesanan) => {
   ).bind(idPesanan, tanggal, pesanan.subtotal, diskon, biayaLayanan, pendapatanBersih).run();
 };
 var catatHpp = async (k2, idPesanan, bahanTerpakai) => {
+  const pesanan = await satu(
+    k2.db,
+    "SELECT id, jenis, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?",
+    idPesanan
+  );
+  if (!pesanan) {
+    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
+  }
+  if (pesanan.jenis === "cuci_ulang") {
+    throw new Error(
+      `Tidak dapat mencatat HPP untuk pesanan ID ${idPesanan}: pesanan berjenis 'cuci_ulang' (garansi). Gunakan catatBiayaGaransi untuk mencatat biaya garansi.`
+    );
+  }
   if (!bahanTerpakai || bahanTerpakai.length === 0) {
     return;
   }
@@ -65,12 +83,7 @@ var catatHpp = async (k2, idPesanan, bahanTerpakai) => {
   if (sudahAda && sudahAda.total > 0) {
     return;
   }
-  const pesanan = await satu(
-    k2.db,
-    "SELECT id, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?",
-    idPesanan
-  );
-  const tanggal = normalisasiTanggal(pesanan?.tanggal_packing || pesanan?.tanggal_pesan);
+  const tanggal = normalisasiTanggal(pesanan.tanggal_packing || pesanan.tanggal_pesan);
   const agregasi = /* @__PURE__ */ new Map();
   for (const b of bahanTerpakai) {
     const existing = agregasi.get(b.bahanId);
@@ -116,6 +129,19 @@ var batalkanPendapatan = async (k2, idPesanan) => {
   await k2.db.prepare("UPDATE pendapatan SET status = 'dibatalkan', tanggal_batal = ? WHERE pesanan_id = ?").bind(tanggalBatal, idPesanan).run();
 };
 var catatBiayaGaransi = async (k2, idPesanan, bahanTerpakai) => {
+  const pesanan = await satu(
+    k2.db,
+    "SELECT id, jenis, pesanan_asal_id, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?",
+    idPesanan
+  );
+  if (!pesanan) {
+    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
+  }
+  if (pesanan.jenis === "baru") {
+    throw new Error(
+      `Tidak dapat mencatat biaya garansi untuk pesanan ID ${idPesanan}: pesanan berjenis 'baru'. Gunakan catatHpp untuk mencatat HPP pesanan biasa.`
+    );
+  }
   if (!bahanTerpakai || bahanTerpakai.length === 0) {
     return;
   }
@@ -133,12 +159,7 @@ var catatBiayaGaransi = async (k2, idPesanan, bahanTerpakai) => {
   if (sudahAdaBiaya) {
     return;
   }
-  const pesanan = await satu(
-    k2.db,
-    "SELECT id, pesanan_asal_id, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?",
-    idPesanan
-  );
-  const tanggal = normalisasiTanggal(pesanan?.tanggal_packing || pesanan?.tanggal_pesan);
+  const tanggal = normalisasiTanggal(pesanan.tanggal_packing || pesanan.tanggal_pesan);
   const agregasi = /* @__PURE__ */ new Map();
   for (const b of bahanTerpakai) {
     const existing = agregasi.get(b.bahanId);
@@ -153,7 +174,7 @@ var catatBiayaGaransi = async (k2, idPesanan, bahanTerpakai) => {
       });
     }
   }
-  const pesananAsalId = pesanan?.pesanan_asal_id ?? idPesanan;
+  const pesananAsalId = pesanan.pesanan_asal_id ?? idPesanan;
   const keterangan = `Bahan terpakai klaim cuci ulang pesanan ${pesananAsalId}`;
   const statements = [];
   let totalNominalBulat = 0;
@@ -233,13 +254,25 @@ function cetakGaris(judul) {
   console.log(`\u{1F4CC} ${judul}`);
   console.log("======================================================================");
 }
+async function ambilJumlah(sql, idPesanan) {
+  const hasil = await d1Adapter.prepare(sql).bind(idPesanan).all();
+  return hasil.results[0]?.c ?? 0;
+}
+function pastikan(pesan, kondisi) {
+  if (kondisi) {
+    console.log(`\u2705 ${pesan}`);
+  } else {
+    console.error(`\u274C ${pesan}`);
+    process.exitCode = 1;
+  }
+}
 async function jalankanUji() {
   console.log("\u{1F680} MEMULAI PENGUJIAN FUNGSI KONTRAK ERP DENGAN PERBAIKAN\n");
   rawDb.exec(`
     DELETE FROM pendapatan WHERE pesanan_id IN (16, 99);
-    DELETE FROM hpp_pesanan WHERE pesanan_id IN (16, 18);
-    DELETE FROM biaya WHERE pesanan_id IN (16, 18);
-    DELETE FROM pesanan WHERE id IN (18, 99);
+    DELETE FROM hpp_pesanan WHERE pesanan_id IN (16, 18, 19);
+    DELETE FROM biaya WHERE pesanan_id IN (16, 18, 19);
+    DELETE FROM pesanan WHERE id IN (18, 19, 99);
     UPDATE pesanan SET status_pembayaran = 'menunggu', tanggal_bayar = NULL WHERE id = 16;
   `);
   cetakGaris("UJI 1: Penjagaan Status Pembayaran Belum Lunas (Pesanan ID 16)");
@@ -323,18 +356,82 @@ async function jalankanUji() {
   console.log("Tabel biaya garansi:");
   console.table(garansiBiaya.results);
   console.log(`Total biaya garansi: Rp${garansiBiaya.results[0].nominal} (Hasil penjumlahan Rp446 + Rp124 = Rp570 \u2705)`);
-  cetakGaris("UJI 6: Sengaja Memicu Bentrok UNIQUE (pesanan_id, bahan_id)");
-  console.log("Kondisi: Pesanan ID 16 sudah memiliki baris hpp_pesanan untuk bahan_id = 4 (Sabun).");
-  console.log("Kita mencoba memanggil catatBiayaGaransi(k, 16, mockBahanPecahan) dengan pesanan_id yang sama...");
+  cetakGaris("UJI 6: Penjagaan Jenis Pesanan (cuci_ulang vs baru)");
+  const mockGuard = [
+    { bahanId: 4, kode: "SABUN", nama: "Sabun Formula Konfy", jumlah: 1, hargaPerSatuan: 17.5, nilai: 18 }
+  ];
+
+  console.log("\u{1F449} 6a. catatPendapatan(k, 17) untuk pesanan seed cuci_ulang...");
+  const pend17Awal = await ambilJumlah("SELECT COUNT(*) as c FROM pendapatan WHERE pesanan_id = ?", 17);
   try {
-    await catatBiayaGaransi(k, 16, mockBahanPecahan);
-    console.error("\u274C SEHARUSNYA BENTROK tapi berhasil disimpan!");
+    await catatPendapatan(k, 17);
+    pastikan("catatPendapatan menolak pesanan cuci_ulang", false);
   } catch (err) {
-    console.log("\u2705 TERJADI BENTROK DENGAN PESAN GALAT JELAS (TIDAK DITELAN/DITIMPA):");
-    console.log(`   "${err.message}"`);
-    console.log("   -> Ini membuktikan bahwa tanpa INSERT OR REPLACE, skema SQLite saat ini menolak");
-    console.log("      garansi jika menggunakan pesanan_id yang sama dengan HPP reguler.");
+    pastikan(
+      `catatPendapatan menolak dengan galat jelas: "${err.message}"`,
+      String(err.message).includes("cuci_ulang") && String(err.message).includes("tidak menghasilkan pendapatan")
+    );
   }
+  const pend17Akhir = await ambilJumlah("SELECT COUNT(*) as c FROM pendapatan WHERE pesanan_id = ?", 17);
+  pastikan("catatPendapatan tidak menulis baris pendapatan", pend17Awal === pend17Akhir);
+
+  console.log("\n\u{1F449} 6b. catatHpp(k, 17, mockGuard) untuk pesanan seed cuci_ulang...");
+  const hpp17Awal = await ambilJumlah("SELECT COUNT(*) as c FROM hpp_pesanan WHERE pesanan_id = ?", 17);
+  try {
+    await catatHpp(k, 17, mockGuard);
+    pastikan("catatHpp menolak pesanan cuci_ulang", false);
+  } catch (err) {
+    pastikan(
+      `catatHpp menolak dengan galat jelas: "${err.message}"`,
+      String(err.message).includes("cuci_ulang") && String(err.message).includes("catatBiayaGaransi")
+    );
+  }
+  const hpp17Akhir = await ambilJumlah("SELECT COUNT(*) as c FROM hpp_pesanan WHERE pesanan_id = ?", 17);
+  pastikan("catatHpp tidak menulis baris hpp_pesanan", hpp17Awal === hpp17Akhir);
+
+  console.log("\n\u{1F449} 6c. catatBiayaGaransi(k, 99, mockGuard) untuk pesanan 'baru'...");
+  const hpp99Awal = await ambilJumlah("SELECT COUNT(*) as c FROM hpp_pesanan WHERE pesanan_id = ?", 99);
+  const biaya99Awal = await ambilJumlah("SELECT COUNT(*) as c FROM biaya WHERE pesanan_id = ?", 99);
+  try {
+    await catatBiayaGaransi(k, 99, mockGuard);
+    pastikan("catatBiayaGaransi menolak pesanan 'baru'", false);
+  } catch (err) {
+    pastikan(
+      `catatBiayaGaransi menolak dengan galat jelas: "${err.message}"`,
+      String(err.message).includes("baru") && String(err.message).includes("catatHpp")
+    );
+  }
+  const hpp99Akhir = await ambilJumlah("SELECT COUNT(*) as c FROM hpp_pesanan WHERE pesanan_id = ?", 99);
+  const biaya99Akhir = await ambilJumlah("SELECT COUNT(*) as c FROM biaya WHERE pesanan_id = ?", 99);
+  pastikan(
+    "catatBiayaGaransi tidak menulis baris hpp_pesanan maupun biaya",
+    hpp99Awal === hpp99Akhir && biaya99Awal === biaya99Akhir
+  );
+
+  cetakGaris("UJI 7: Sengaja Memicu Bentrok UNIQUE (pesanan_id, bahan_id)");
+  console.log("Kondisi: Pesanan cuci_ulang ID 19 sudah memiliki baris hpp_pesanan untuk bahan_id = 4 (Sabun).");
+  console.log("Kita mencoba memanggil catatBiayaGaransi(k, 19, mockBahanPecahan) dengan pesanan_id yang sama...");
+  rawDb.exec(`
+    INSERT INTO pesanan
+    (id, kode_pesanan, jenis, pesanan_asal_id, pelanggan_id, tanggal_pesan, status, status_pembayaran, subtotal, total_bayar)
+    VALUES
+    (19, 'KNF-UJI-0019-GR', 'cuci_ulang', 2, 2, '2026-11-28 10:00:00', 'packing', 'lunas', 0, 0);
+    INSERT INTO hpp_pesanan (pesanan_id, bahan_id, jumlah, harga_per_satuan, nilai, jenis, tanggal)
+    VALUES (19, 4, 1.0, 17.5, 18, 'garansi', '2026-11-28');
+  `);
+  try {
+    await catatBiayaGaransi(k, 19, mockBahanPecahan);
+    pastikan("catatBiayaGaransi bentrok UNIQUE", false);
+  } catch (err) {
+    pastikan(
+      `TERJADI BENTROK DENGAN PESAN GALAT JELAS: "${err.message}"`,
+      /UNIQUE/i.test(String(err.message))
+    );
+    console.log("   -> Ini membuktikan bahwa tanpa INSERT OR REPLACE, skema SQLite saat ini menolak");
+    console.log("      garansi jika pesanan cuci_ulang sudah memiliki baris HPP untuk bahan yang sama.");
+  }
+  const biaya19 = await ambilJumlah("SELECT COUNT(*) as c FROM biaya WHERE pesanan_id = ?", 19);
+  pastikan("tidak ada baris biaya yang tertulis setelah bentrok", biaya19 === 0);
   console.log("\n\u{1F389} SELURUH SKENARIO PENGUJIAN SELESAI DENGAN SUKSES!");
 }
 async function ujiAtomisitas() {
@@ -346,8 +443,9 @@ async function ujiAtomisitas() {
     { bahanId: 4, kode: "SABUN", nama: "Sabun Formula Konfy", jumlah: 20, hargaPerSatuan: 17.5, nilai: 350 }
   ];
   try {
-    await catatBiayaGaransi(k, 1, mockClash);
+    await catatBiayaGaransi(k, 19, mockClash);
     console.error("\u274C Harusnya gagal (bentrok UNIQUE) tapi berhasil.");
+    process.exitCode = 1;
   } catch (err) {
     console.log(`\u2705 Galat tertangkap: ${err.message}`);
   }

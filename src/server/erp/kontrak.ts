@@ -31,10 +31,31 @@ function normalisasiTanggal(tanggalTeks: string | null | undefined): string {
  * Dipanggil saat pembayaran terverifikasi di CRM (status_pembayaran = 'lunas').
  * Aturan akuntansi:
  *   pendapatan_bersih = subtotal - (diskon_promo + diskon_voucher + diskon_referral) + biaya_layanan (Rp1.000)
- * Penjagaan: menolak jika pesanan belum berstatus 'lunas'.
+ * Penjagaan: menolak pesanan berjenis 'cuci_ulang' (garansi tidak menghasilkan pendapatan)
+ * dan menolak jika pesanan belum berstatus 'lunas'.
  * Idempoten: jika pendapatan untuk pesanan ini sudah ada, tidak akan menduplikasi.
  */
 export const catatPendapatan: CatatPendapatan = async (k: Konteks, idPesanan: number): Promise<void> => {
+  // Ambil data pesanan lebih dulu untuk memeriksa jenis pesanan.
+  const pesanan = await satu<Pesanan>(
+    k.db,
+    `SELECT id, jenis, tanggal_bayar, tanggal_pesan, subtotal, diskon_promo, diskon_voucher,
+            diskon_referral, biaya_layanan, total_bayar, status_pembayaran
+     FROM pesanan WHERE id = ?`,
+    idPesanan,
+  );
+
+  if (!pesanan) {
+    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
+  }
+
+  // Penjagaan jenis pesanan: garansi tidak menghasilkan pendapatan.
+  if (pesanan.jenis === 'cuci_ulang') {
+    throw new Error(
+      `Tidak dapat mencatat pendapatan untuk pesanan ID ${idPesanan}: pesanan berjenis 'cuci_ulang' (garansi) tidak menghasilkan pendapatan. Gunakan catatBiayaGaransi untuk mencatat biaya garansi.`,
+    );
+  }
+
   // Cek apakah pendapatan sudah pernah dicatat (idempoten)
   const sudahAda = await satu<Pendapatan>(
     k.db,
@@ -43,19 +64,6 @@ export const catatPendapatan: CatatPendapatan = async (k: Konteks, idPesanan: nu
   );
   if (sudahAda) {
     return;
-  }
-
-  // Ambil data pesanan dari CRM
-  const pesanan = await satu<Pesanan>(
-    k.db,
-    `SELECT id, tanggal_bayar, tanggal_pesan, subtotal, diskon_promo, diskon_voucher,
-            diskon_referral, biaya_layanan, total_bayar, status_pembayaran
-     FROM pesanan WHERE id = ?`,
-    idPesanan,
-  );
-
-  if (!pesanan) {
-    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
   }
 
   // Penjagaan status pembayaran: hanya catat jika sudah lunas
@@ -84,6 +92,7 @@ export const catatPendapatan: CatatPendapatan = async (k: Konteks, idPesanan: nu
  * 2. catatHpp
  * Dipanggil saat pesanan masuk tahap Packing setelah SCM memotong stok.
  * Mencatat rincian bahan terpakai ke tabel hpp_pesanan (jenis = 'hpp').
+ * Menolak pesanan berjenis 'cuci_ulang'; biaya garansi harus lewat catatBiayaGaransi.
  * Idempoten: jika HPP pesanan ini sudah tercatat (jenis = 'hpp'), return tanpa duplikasi.
  * Nilai uang: setiap baris dibulatkan ke integer rupiah via bulatkanRupiah.
  * Menggunakan INSERT standar (tidak menimpa diam-diam).
@@ -93,6 +102,24 @@ export const catatHpp: CatatHpp = async (
   idPesanan: number,
   bahanTerpakai: BahanTerpakai[],
 ): Promise<void> => {
+  // Ambil data pesanan lebih dulu untuk memeriksa jenis pesanan.
+  const pesanan = await satu<Pesanan>(
+    k.db,
+    'SELECT id, jenis, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?',
+    idPesanan,
+  );
+
+  if (!pesanan) {
+    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
+  }
+
+  // Penjagaan jenis pesanan: HPP reguler tidak berlaku untuk garansi.
+  if (pesanan.jenis === 'cuci_ulang') {
+    throw new Error(
+      `Tidak dapat mencatat HPP untuk pesanan ID ${idPesanan}: pesanan berjenis 'cuci_ulang' (garansi). Gunakan catatBiayaGaransi untuk mencatat biaya garansi.`,
+    );
+  }
+
   if (!bahanTerpakai || bahanTerpakai.length === 0) {
     return;
   }
@@ -107,13 +134,7 @@ export const catatHpp: CatatHpp = async (
     return;
   }
 
-  // Ambil tanggal packing dari pesanan jika ada
-  const pesanan = await satu<Pesanan>(
-    k.db,
-    'SELECT id, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?',
-    idPesanan,
-  );
-  const tanggal = normalisasiTanggal(pesanan?.tanggal_packing || pesanan?.tanggal_pesan);
+  const tanggal = normalisasiTanggal(pesanan.tanggal_packing || pesanan.tanggal_pesan);
 
   // Agregasi bahanTerpakai per bahanId jika ada item layanan ganda yang memakai bahan sama
   const agregasi = new Map<number, { jumlah: number; hargaPerSatuan: number; nilai: number }>();
@@ -192,6 +213,7 @@ export const batalkanPendapatan: BatalkanPendapatan = async (
  * Dipanggil pada klaim cuci ulang (garansi).
  * Menulis rincian bahan ke hpp_pesanan (jenis = 'garansi') dan mencatat total biaya
  * ke tabel biaya (kategori = 'Biaya Garansi', sumber = 'otomatis') tanpa mencatat pendapatan.
+ * Menolak pesanan berjenis 'baru'; HPP pesanan biasa harus lewat catatHpp.
  * Nilai uang: setiap baris dibulatkan ke integer rupiah, dan total biaya = SUM(nilai dibulatkan).
  * Menggunakan INSERT standar (tidak menimpa diam-diam).
  * Atomik: seluruh penulisan ke hpp_pesanan dan biaya dieksekusi dalam batch transaksi D1.
@@ -202,6 +224,24 @@ export const catatBiayaGaransi: CatatBiayaGaransi = async (
   idPesanan: number,
   bahanTerpakai: BahanTerpakai[],
 ): Promise<void> => {
+  // Ambil data pesanan lebih dulu untuk memeriksa jenis pesanan.
+  const pesanan = await satu<Pesanan>(
+    k.db,
+    'SELECT id, jenis, pesanan_asal_id, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?',
+    idPesanan,
+  );
+
+  if (!pesanan) {
+    throw new Error(`Pesanan dengan ID ${idPesanan} tidak ditemukan.`);
+  }
+
+  // Penjagaan jenis pesanan: biaya garansi hanya untuk pesanan cuci ulang.
+  if (pesanan.jenis === 'baru') {
+    throw new Error(
+      `Tidak dapat mencatat biaya garansi untuk pesanan ID ${idPesanan}: pesanan berjenis 'baru'. Gunakan catatHpp untuk mencatat HPP pesanan biasa.`,
+    );
+  }
+
   if (!bahanTerpakai || bahanTerpakai.length === 0) {
     return;
   }
@@ -224,13 +264,7 @@ export const catatBiayaGaransi: CatatBiayaGaransi = async (
     return;
   }
 
-  // Ambil tanggal pesanan
-  const pesanan = await satu<Pesanan>(
-    k.db,
-    'SELECT id, pesanan_asal_id, tanggal_packing, tanggal_pesan FROM pesanan WHERE id = ?',
-    idPesanan,
-  );
-  const tanggal = normalisasiTanggal(pesanan?.tanggal_packing || pesanan?.tanggal_pesan);
+  const tanggal = normalisasiTanggal(pesanan.tanggal_packing || pesanan.tanggal_pesan);
 
   // Agregasi bahan
   const agregasi = new Map<number, { jumlah: number; hargaPerSatuan: number; nilai: number }>();
@@ -248,7 +282,7 @@ export const catatBiayaGaransi: CatatBiayaGaransi = async (
     }
   }
 
-  const pesananAsalId = pesanan?.pesanan_asal_id ?? idPesanan;
+  const pesananAsalId = pesanan.pesanan_asal_id ?? idPesanan;
   const keterangan = `Bahan terpakai klaim cuci ulang pesanan ${pesananAsalId}`;
 
   // Siapkan batch atomik menggunakan INSERT standar

@@ -5,6 +5,9 @@ import { ruteDetailPesanan } from './detail';
 import { ruteAksiPesanan } from './aksi';
 import { ruteDaftarPelanggan } from './pelanggan';
 import { ruteGaransi, ruteKlaimPesanan } from './klaim';
+import { ruteBuatPesanan } from './buat';
+import { ruteSegmentasi } from './segmentasi';
+import { ruteLayanan, rutePromo } from './master';
 
 /**
  * API modul CRM: Pesanan & Pelanggan (Tugas 5). Dipasang di /api/crm.
@@ -26,7 +29,11 @@ crm.route('/pesanan', rutePesanan);
 crm.route('/pesanan', ruteDetailPesanan);
 crm.route('/pesanan', ruteAksiPesanan);
 crm.route('/pesanan', ruteKlaimPesanan);
+crm.route('/pesanan', ruteBuatPesanan);
 crm.route('/pelanggan', ruteDaftarPelanggan);
 crm.route('/garansi', ruteGaransi);
+crm.route('/segmentasi', ruteSegmentasi);
+crm.route('/layanan', ruteLayanan);
+crm.route('/promo', rutePromo);
 
 crm.get('/ping', (c) => c.json({ modul: 'crm', status: 'berjalan', pengguna: c.get('pengguna').username }));

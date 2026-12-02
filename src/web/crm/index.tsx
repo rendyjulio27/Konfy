@@ -1,6 +1,6 @@
 import type { KelompokMenu } from '../components/menu';
 import { DaftarPesanan } from './DaftarPesanan';
-import { DetailPesanan } from './DetailPesanan';
+import { DetailLengkap } from './DetailLengkap';
 
 /**
  * Menu & halaman modul CRM: Pesanan & Pelanggan (Tugas 5). Folder ini hanya diubah oleh PIC Tugas 5.
@@ -19,7 +19,7 @@ export const menuCrm: KelompokMenu = {
       label: 'Detail Pesanan',
       jalur: '/crm/detail',
       fungsi: 'Item, tingkat kotor, add-on, total bayar, diskon/voucher/referral.',
-      halaman: <DetailPesanan />,
+      halaman: <DetailLengkap />,
     },
     { label: 'Pelanggan', jalur: '/crm/pelanggan', fungsi: 'Data pelanggan dan riwayat pesanan.' },
     { label: 'Ulasan & Garansi', jalur: '/crm/garansi', fungsi: 'Klaim cuci ulang (jatah 1x per pesanan) dan ulasan pelanggan.' },

@@ -11,6 +11,8 @@ import type { StatusPesanan } from '../shared/tipe';
  *
  * Fungsi dipanggil SETELAH data CRM tersimpan. Karena itu fungsi kontrak harus idempoten (sudah dijamin kontrak),
  * supaya aman bila perubahan diulang. Selama belum didaftarkan, CRM hanya mengubah datanya sendiri.
+ * Jika pemicu melempar galat, CRM membungkusnya menjadi GalatPemicu (galat.ts): perubahan CRM tetap tersimpan,
+ * rute membalas 200 + `peringatan`, dan pesanan perlu disinkronkan ulang oleh integrasi.
  */
 export interface PemicuCrm {
   sesudahUbahStatus?: (k: Konteks, idPesanan: number, statusLama: StatusPesanan, statusBaru: StatusPesanan) => Promise<void>;

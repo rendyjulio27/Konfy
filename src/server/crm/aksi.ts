@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
 import { jalankan, satu } from '../shared/db';
 import { STATUS_PESANAN, type Pesanan, type StatusPesanan } from '../shared/tipe';
-import { GalatPesanan } from './galat';
+import { GalatPemicu, GalatPesanan, jalankanPemicu } from './galat';
 import { pemicuCrm } from './pemicu';
 import { ubahStatusPesanan } from './status';
 import { bacaBadan, galatPesanan } from './util';
@@ -24,6 +24,8 @@ ruteAksiPesanan.post('/:id{[0-9]+}/status', async (c) => {
     await ubahStatusPesanan({ db: c.env.DB }, id, status as StatusPesanan);
     return c.json({ ok: true });
   } catch (e) {
+    // Perubahan CRM tersimpan, hanya pencatatan otomatis yang gagal: bukan galat bagi staf.
+    if (e instanceof GalatPemicu) return c.json({ ok: true, peringatan: e.message });
     const g = galatPesanan(e);
     if (!g) throw e;
     return c.json(g.badan, g.status);
@@ -55,9 +57,12 @@ ruteAksiPesanan.post('/:id{[0-9]+}/bayar', async (c) => {
     );
     if (hasil.meta.changes === 0) throw new GalatPesanan('Status pembayaran baru saja berubah. Muat ulang halaman.', 409);
 
-    if (pemicuCrm.sesudahBayar) await pemicuCrm.sesudahBayar({ db }, id);
+    const pemicu = pemicuCrm.sesudahBayar;
+    if (pemicu) await jalankanPemicu('sesudahBayar', () => pemicu({ db }, id));
     return c.json({ ok: true });
   } catch (e) {
+    // Perubahan CRM tersimpan, hanya pencatatan otomatis yang gagal: bukan galat bagi staf.
+    if (e instanceof GalatPemicu) return c.json({ ok: true, peringatan: e.message });
     const g = galatPesanan(e);
     if (!g) throw e;
     return c.json(g.badan, g.status);

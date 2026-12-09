@@ -2,7 +2,7 @@ import type { Konteks } from '../shared/db';
 import { kelompok, satu } from '../shared/db';
 import type { UbahStatusPesanan } from '../shared/kontrak';
 import { LABEL_STATUS_PESANAN, STATUS_PESANAN, type Pesanan, type StatusPesanan } from '../shared/tipe';
-import { GalatPesanan } from './galat';
+import { GalatPesanan, jalankanPemicu } from './galat';
 import { hitungPoin } from './poin';
 import { pemicuCrm } from './pemicu';
 
@@ -87,5 +87,8 @@ export const ubahStatusPesanan: UbahStatusPesanan = async (k: Konteks, idPesanan
     throw new GalatPesanan('Status pesanan baru saja berubah oleh pengguna lain. Muat ulang halaman.', 409);
   }
 
-  if (pemicuCrm.sesudahUbahStatus) await pemicuCrm.sesudahUbahStatus(k, idPesanan, lama, statusBaru);
+  // Status sudah tersimpan. Jika pemicu integrasi gagal, lempar GalatPemicu (bukan GalatPesanan):
+  // rute membalas 200 + peringatan, dan pencatatan bisa diulang lewat sinkronisasi (Tugas 6).
+  const pemicu = pemicuCrm.sesudahUbahStatus;
+  if (pemicu) await jalankanPemicu('sesudahUbahStatus', () => pemicu(k, idPesanan, lama, statusBaru));
 };

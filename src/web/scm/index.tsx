@@ -3,7 +3,6 @@ import { HalamanMasterBahan } from './MasterBahan';
 import { HalamanResepLayanan } from './ResepLayanan';
 import { HalamanProduksiBatch } from './ProduksiBatch';
 import { HalamanPembelian } from './Pembelian';
-import { HalamanStockOpname } from './StockOpname';
 import { HalamanKartuStok } from './KartuStok';
 import { HalamanPeringatanStok } from './PeringatanStok';
 
@@ -18,7 +17,6 @@ export const menuScm: KelompokMenu = {
     { label: 'Resep per Layanan', jalur: '/scm/resep', fungsi: 'Takaran tiap bahan per layanan.', halaman: <HalamanResepLayanan /> },
     { label: 'Produksi Batch', jalur: '/scm/produksi', fungsi: 'Bahan baku → formula jadi, modal per ml.', halaman: <HalamanProduksiBatch /> },
     { label: 'Pembelian & Supplier', jalur: '/scm/pembelian', fungsi: 'Supplier/marketplace, item, jumlah, harga, foto nota → stok bertambah.', halaman: <HalamanPembelian /> },
-    { label: 'Stock Opname', jalur: '/scm/opname', fungsi: 'Input sisa fisik, tampilkan selisih.', halaman: <HalamanStockOpname /> },
     { label: 'Kartu Stok', jalur: '/scm/kartu-stok', fungsi: 'Riwayat keluar-masuk per bahan.', halaman: <HalamanKartuStok /> },
     { label: 'Peringatan Stok', jalur: '/scm/peringatan', fungsi: 'Status otomatis + saran jumlah belanja.', halaman: <HalamanPeringatanStok /> },
   ],

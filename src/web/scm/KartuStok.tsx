@@ -25,7 +25,6 @@ const WARNA: Partial<Record<JenisMutasi, 'hijau' | 'merah' | 'biru' | 'kuning' |
   pemakaian_pesanan: 'merah',
   pemakaian_garansi: 'merah',
   produksi_keluar: 'biru',
-  opname: 'kuning',
   pengembalian: 'hijau',
 };
 
@@ -53,7 +52,6 @@ export function HalamanKartuStok() {
       );
     if (m.nomor_nota) return `Nota ${m.nomor_nota}`;
     if (m.kode_produksi) return `Batch ${m.kode_produksi}`;
-    if (m.stock_opname_id) return `Opname #${m.stock_opname_id}`;
     return '–';
   };
 
@@ -75,7 +73,7 @@ export function HalamanKartuStok() {
 
   return (
     <div className="space-y-4">
-      <JudulHalaman judul="Kartu Stok" deskripsi="Riwayat keluar-masuk setiap bahan: pembelian, pemakaian pesanan, garansi, produksi, dan opname. Setiap angka stok bisa ditelusuri asalnya." />
+      <JudulHalaman judul="Kartu Stok" deskripsi="Riwayat keluar-masuk setiap bahan: pembelian, pemakaian pesanan, garansi, dan produksi. Setiap angka stok bisa ditelusuri asalnya." />
       <KotakGalat pesan={galat} />
       <Kartu judul="Filter">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -98,7 +96,7 @@ export function HalamanKartuStok() {
           <Field label="Jenis mutasi">
             <Pilihan value={jenis} onChange={(e) => setJenis(e.target.value)}>
               <option value="">Semua jenis</option>
-              {JENIS_MUTASI.map((j) => (
+              {JENIS_MUTASI.filter((j) => j !== 'opname').map((j) => (
                 <option key={j} value={j}>
                   {LABEL_JENIS_MUTASI[j]}
                 </option>

@@ -4,7 +4,6 @@ import { ruteBahan } from './bahan';
 import { ruteResep } from './resep';
 import { rutePembelian, ruteSupplier } from './pembelian';
 import { ruteProduksi } from './produksi';
-import { ruteOpname } from './opname';
 import { ruteKartuStok, rutePeringatan } from './laporan';
 
 /**
@@ -14,10 +13,11 @@ import { ruteKartuStok, rutePeringatan } from './laporan';
  * Sub-menu (CLAUDE.md bagian 8, BRIEF-SCM bagian 4):
  *   /bahan        Master Bahan          /resep        Resep per Layanan
  *   /pembelian    Pembelian (per nota)  /supplier     Supplier
- *   /produksi     Produksi Batch        /opname       Stock Opname
- *   /kartu-stok   Kartu Stok            /peringatan   Peringatan Stok
+ *   /produksi     Produksi Batch        /kartu-stok   Kartu Stok
+ *   /peringatan   Peringatan Stok
+ * Stock Opname dihapus atas permintaan owner (mitra), lihat CLAUDE.md bagian 7.2.
  * Fungsi kontrak (../shared/kontrak.ts): potongStokPesanan & kembalikanStokPesanan (kontrak.ts).
- * Tabel: bahan, resep_layanan, produksi_batch, supplier, pembelian, mutasi_stok, stock_opname.
+ * Tabel: bahan, resep_layanan, produksi_batch, supplier, pembelian, mutasi_stok.
  * Stok hanya berubah lewat mutasi_stok (lihat util.ts). Semua rute di sini sudah dilindungi login.
  */
 export const scm = new Hono<AppEnv>();
@@ -30,7 +30,6 @@ scm.route('/resep', ruteResep);
 scm.route('/pembelian', rutePembelian);
 scm.route('/supplier', ruteSupplier);
 scm.route('/produksi', ruteProduksi);
-scm.route('/opname', ruteOpname);
 scm.route('/kartu-stok', ruteKartuStok);
 scm.route('/peringatan', rutePeringatan);
 

@@ -90,7 +90,6 @@ export interface DataMutasi {
   pesananId?: number | null;
   pembelian?: Rujukan;
   produksi?: Rujukan;
-  opname?: Rujukan;
 }
 export type Rujukan = number | null | { sql: string; param: (string | number)[] };
 
@@ -105,14 +104,13 @@ export function perintahMutasi(db: D1Database, m: DataMutasi): D1PreparedStateme
   const nilai = bulatkanRupiah(jumlah * m.tarif);
   const pb = bagianRujukan(m.pembelian);
   const pr = bagianRujukan(m.produksi);
-  const op = bagianRujukan(m.opname);
   return [
     db
       .prepare(
         `INSERT INTO mutasi_stok
            (bahan_id, tanggal, jenis, jumlah, harga_per_satuan, nilai, stok_setelah,
-            pesanan_id, pembelian_id, produksi_batch_id, stock_opname_id, keterangan, dibuat_oleh)
-         VALUES (?, ?, ?, ?, ?, ?, (SELECT stok FROM bahan WHERE id = ?) + ?, ?, ${pb.sql}, ${pr.sql}, ${op.sql}, ?, ?)`,
+            pesanan_id, pembelian_id, produksi_batch_id, keterangan, dibuat_oleh)
+         VALUES (?, ?, ?, ?, ?, ?, (SELECT stok FROM bahan WHERE id = ?) + ?, ?, ${pb.sql}, ${pr.sql}, ?, ?)`,
       )
       .bind(
         m.bahanId,
@@ -126,7 +124,6 @@ export function perintahMutasi(db: D1Database, m: DataMutasi): D1PreparedStateme
         m.pesananId ?? null,
         ...pb.param,
         ...pr.param,
-        ...op.param,
         m.keterangan ?? null,
         m.dibuatOleh ?? null,
       ),

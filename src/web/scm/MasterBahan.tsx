@@ -34,7 +34,7 @@ const formKosong = (): Form => ({
   status_data: 'contoh', aktif: true, keterangan: '', stokSekarang: 0,
 });
 
-/** /scm : Master Bahan (BRIEF-SCM 4.1). Stok tidak bisa diedit di sini; perubahan stok lewat Pembelian, Produksi, Opname. */
+/** /scm : Master Bahan (BRIEF-SCM 4.1). Stok tidak bisa diedit di sini; perubahan stok lewat Pembelian dan Produksi. */
 export function HalamanMasterBahan() {
   const [q, setQ] = useState('');
   const [jenis, setJenis] = useState('');
@@ -124,7 +124,7 @@ export function HalamanMasterBahan() {
     <div className="space-y-4">
       <JudulHalaman
         judul="Master Bahan"
-        deskripsi="Daftar bahan cair, satuan (kemasan), dan alat. Stok hanya berubah lewat Pembelian, Produksi Batch, Stock Opname, dan pemakaian pesanan, sehingga riwayatnya selalu tercatat di Kartu Stok."
+        deskripsi="Daftar bahan cair, satuan (kemasan), dan alat. Stok hanya berubah lewat Pembelian, Produksi Batch, dan pemakaian pesanan, sehingga riwayatnya selalu tercatat di Kartu Stok."
         aksi={<Tombol onClick={() => buka()}>+ Tambah Bahan</Tombol>}
       />
       <KotakGalat pesan={galat ?? galatAksi} />
@@ -206,7 +206,7 @@ export function HalamanMasterBahan() {
                 <Input inputMode="decimal" value={form.stok_minimum} onChange={(e) => ubah({ stok_minimum: e.target.value })} />
               </Field>
               {form.id ? (
-                <Field label="Stok saat ini" bantuan="Ubah lewat Pembelian, Produksi, atau Opname.">
+                <Field label="Stok saat ini" bantuan="Ubah lewat Pembelian atau Produksi.">
                   <Input value={`${formatJumlah(form.stokSekarang)} ${form.satuan}`} disabled />
                 </Field>
               ) : (

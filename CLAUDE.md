@@ -136,8 +136,9 @@ Selalu `pull` dari `main` sebelum mulai. Gabungkan ke `main` lewat Pull Request.
 - Pengali tingkat kotor (misalnya Hard ×1,5) bersifat **opsional**, default nonaktif.
 - **Produksi batch:** sabun/parfum dibuat sendiri per batch (misalnya 1 L). Saat produksi dicatat, bahan baku
   (misalnya Aquadest) berkurang, formula jadi bertambah (ml), dan **modal per ml** dihitung.
-- **Stock opname:** saat wadah habis atau mingguan, sisa fisik diinput. Selisih sistem vs fisik dicatat sebagai koreksi
-  dan dipakai untuk menyesuaikan takaran standar.
+- **Stock opname: DIHAPUS** atas permintaan owner (mitra). Tidak ada menu/fitur opname. Stok hanya berubah lewat
+  saldo awal, pembelian, produksi batch, dan pemakaian pesanan/garansi (semua tercatat di `mutasi_stok`).
+  Tabel `stock_opname` dan jenis mutasi `opname` tetap ada di skema tetapi **tidak dipakai**.
 - **Status stok:** stok ≤ stok minimum → *Hampir Habis* + notifikasi; stok 0 → *Habis*.
 - **Saran belanja** = rata-rata pemakaian per bulan × 2 bulan − sisa stok (owner belanja 2–3 bulan sekali).
 
@@ -169,7 +170,6 @@ Selalu `pull` dari `main` sebelum mulai. Gabungkan ke `main` lewat Pull Request.
 | Resep per Layanan | Takaran tiap bahan per layanan |
 | Produksi Batch | Bahan baku → formula jadi, modal per ml |
 | Pembelian & Supplier | Supplier/marketplace, item, jumlah, harga, foto nota → stok bertambah |
-| Stock Opname | Input sisa fisik, tampilkan selisih |
 | Kartu Stok | Riwayat keluar-masuk per bahan |
 | Peringatan Stok | Status otomatis + saran jumlah belanja |
 
@@ -207,7 +207,7 @@ karena Cloudflare Workers tidak punya koneksi database global. Contoh: `potongSt
 - Penamaan tabel & kolom: **bahasa Indonesia, snake_case** (contoh: `bahan`, `resep_layanan`, `mutasi_stok`).
 - Entitas minimal (skema final dibuat Tugas 1 di `db/schema.sql`):
   - CRM: `pelanggan`, `layanan`, `pesanan`, `item_pesanan`, `promo`
-  - SCM: `bahan`, `resep_layanan`, `produksi_batch`, `supplier`, `pembelian`, `mutasi_stok`, `stock_opname`
+  - SCM: `bahan`, `resep_layanan`, `produksi_batch`, `supplier`, `pembelian`, `mutasi_stok`, `stock_opname` (tidak dipakai, lihat 7.2)
   - ERP: `pendapatan`, `hpp_pesanan`, `biaya`, `kategori_biaya`, `target_margin`
   - Akses & staf (tambahan, lihat 10.1): `pengguna`, `komisi_staff`
 - Semua uang disimpan dalam **rupiah utuh (integer)**, bukan desimal.
@@ -218,7 +218,7 @@ Daftar di atas bersifat minimal. Tugas 1 menambah dua tabel karena ada aturan di
 
 | Tabel | Isi | Kenapa ada |
 |---|---|---|
-| `pengguna` | Akun login admin: username (unik), **hash** kata sandi, peran (`superadmin` / `admin`), status aktif, tanggal dibuat | Bagian 12 mewajibkan halaman admin dilindungi login, dan bagian 11 menyebut pengguna utamanya superadmin & admin. Tabel ini juga dipakai untuk mencatat siapa yang melakukan aksi (stock opname, pembelian, ubah status pesanan). |
+| `pengguna` | Akun login admin: username (unik), **hash** kata sandi, peran (`superadmin` / `admin`), status aktif, tanggal dibuat | Bagian 12 mewajibkan halaman admin dilindungi login, dan bagian 11 menyebut pengguna utamanya superadmin & admin. Tabel ini juga dipakai untuk mencatat siapa yang melakukan aksi (pembelian, produksi, ubah status pesanan). |
 | `komisi_staff` | Komisi per orang per bulan: nama penerima, peran (`teknisi` / `kurir` / `dropper`), periode (bulan), jumlah (rupiah utuh), keterangan | Bagian 7.1 menyebut komisi teknisi, kurir & dropper masuk ERP sebagai biaya operasional tiap awal bulan. Tabel ini menyimpan rinciannya per orang. |
 
 Aturan pemakaian:
@@ -282,3 +282,4 @@ Sistem dianggap berhasil jika ketujuh skenario ini berjalan otomatis tanpa input
 |---|---|---|
 | 2026-11-28 | Menambah tabel `pengguna` dan `komisi_staff` (bagian 10, 10.1); menyesuaikan bagian 7.1, 12, dan 13 | Login admin dan komisi bulanan punya aturan di file ini tetapi belum punya tempat data. Disepakati kelompok (pilihan: tambah keduanya). |
 | 2026-11-28 | Bagian 9: mencatat parameter `k: Konteks` dan sifat `async` pada fungsi kontrak (`src/server/shared/kontrak.ts`) | Worker tidak punya koneksi database global; dicatat sesuai aturan "nama fungsi boleh disesuaikan, harus dicatat di sini". |
+| 2026-12-09 | Stock opname dihapus (bagian 7.2, 8, 10, 10.1); contoh opname dihapus dari `db/seed.sql` | Permintaan owner Konfy (mitra) disampaikan Rafan. Tabel di skema dibiarkan agar tidak mengubah struktur database. |

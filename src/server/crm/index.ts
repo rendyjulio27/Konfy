@@ -2,6 +2,12 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
 import { rutePesanan } from './pesanan';
 import { ruteDetailPesanan } from './detail';
+import { ruteAksiPesanan } from './aksi';
+import { ruteDaftarPelanggan } from './pelanggan';
+import { ruteGaransi, ruteKlaimPesanan } from './klaim';
+import { ruteBuatPesanan } from './buat';
+import { ruteSegmentasi } from './segmentasi';
+import { ruteLayanan, rutePromo } from './master';
 
 /**
  * API modul CRM: Pesanan & Pelanggan (Tugas 5). Dipasang di /api/crm.
@@ -15,7 +21,19 @@ import { ruteDetailPesanan } from './detail';
  */
 export const crm = new Hono<AppEnv>();
 
+// Ekspor untuk integrasi (Tugas 6): fungsi kontrak CRM + titik sambung pemicu (lihat pemicu.ts)
+export { ubahStatusPesanan } from './status';
+export { pemicuCrm } from './pemicu';
+
 crm.route('/pesanan', rutePesanan);
 crm.route('/pesanan', ruteDetailPesanan);
+crm.route('/pesanan', ruteAksiPesanan);
+crm.route('/pesanan', ruteKlaimPesanan);
+crm.route('/pesanan', ruteBuatPesanan);
+crm.route('/pelanggan', ruteDaftarPelanggan);
+crm.route('/garansi', ruteGaransi);
+crm.route('/segmentasi', ruteSegmentasi);
+crm.route('/layanan', ruteLayanan);
+crm.route('/promo', rutePromo);
 
 crm.get('/ping', (c) => c.json({ modul: 'crm', status: 'berjalan', pengguna: c.get('pengguna').username }));

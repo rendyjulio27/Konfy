@@ -18,6 +18,7 @@ export function AksiPesanan({ id, versi, onBerubah }: { id: number; versi: numbe
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [sukses, setSukses] = useState<string | null>(null);
+  const [peringatan, setPeringatan] = useState<string | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [metode, setMetode] = useState(METODE_BAYAR[0]);
   const [catatan, setCatatan] = useState('');
@@ -42,8 +43,10 @@ export function AksiPesanan({ id, versi, onBerubah }: { id: number; versi: numbe
     setSibuk(true);
     setGalat(null);
     setSukses(null);
+    setPeringatan(null);
     try {
-      await pekerjaan();
+      const hasil = (await pekerjaan()) as { peringatan?: string } | null;
+      if (hasil && typeof hasil.peringatan === 'string') setPeringatan(hasil.peringatan);
       setDialog(null);
       setCatatan('');
       setSukses(pesanSukses);
@@ -95,6 +98,7 @@ export function AksiPesanan({ id, versi, onBerubah }: { id: number; versi: numbe
 
       {galat && <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{galat}</div>}
       {sukses && <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{sukses}</div>}
+      {peringatan && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{peringatan}</div>}
 
       {dialog === 'batal' && (
         <Modal judul="Batalkan pesanan?" tutup={() => setDialog(null)}>

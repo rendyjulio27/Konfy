@@ -93,6 +93,10 @@ ruteBuatPesanan.post('/', async (c) => {
 
     const promo = await cariPromo(k, badan.kode_promo, 'promo');
     const voucher = await cariPromo(k, badan.kode_voucher, 'voucher');
+    // Voucher adalah benefit member (login di website Konfy); pelanggan reguler hanya bisa memakai kode promo & referral.
+    if (voucher && pelanggan.status_member !== 'member') {
+      throw new GalatPesanan('Voucher hanya bisa dipakai pelanggan berstatus member.', 400);
+    }
     const referral = await cariPromo(k, badan.kode_referral, 'referral');
 
     const subtotal = item.reduce((t, i) => t + i.subtotal, 0);

@@ -55,6 +55,11 @@ export function BuatPesanan({ tutup, onBerhasil }: { tutup: () => void; onBerhas
 
   const ubah = (i: number, ubahan: Partial<BarisForm>) => setBaris((s) => s.map((b, n) => (n === i ? { ...b, ...ubahan } : b)));
   const opsiPromo = (jenis: Promo['jenis']) => promo.filter((p) => p.jenis === jenis);
+  // Voucher khusus member (aturan sama dengan server, buat.ts).
+  const bukanMember = pelanggan.find((p) => String(p.id) === pelangganId)?.status_member !== 'member';
+  useEffect(() => {
+    if (bukanMember) setKodeVoucher('');
+  }, [bukanMember]);
 
   const kirim = async () => {
     setSibuk(true);
@@ -166,8 +171,8 @@ export function BuatPesanan({ tutup, onBerhasil }: { tutup: () => void; onBerhas
               ['Referral', 'referral', kodeReferral, setKodeReferral],
             ] as const
           ).map(([label, jenis, nilai, setNilai]) => (
-            <Field key={jenis} label={label}>
-              <Pilihan value={nilai} onChange={(e) => setNilai(e.target.value)}>
+            <Field key={jenis} label={label} bantuan={jenis === 'voucher' && bukanMember ? 'Khusus pelanggan member.' : undefined}>
+              <Pilihan value={nilai} disabled={jenis === 'voucher' && bukanMember} onChange={(e) => setNilai(e.target.value)}>
                 <option value="">Tanpa {label.toLowerCase()}</option>
                 {opsiPromo(jenis).map((p) => (
                   <option key={p.id} value={p.kode}>

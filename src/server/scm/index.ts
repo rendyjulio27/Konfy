@@ -14,4 +14,7 @@ import type { AppEnv } from '../shared/env';
  */
 export const scm = new Hono<AppEnv>();
 
+// Ekspor fungsi kontrak SCM untuk modul integrasi (Tugas 6)
+export { potongStokPesanan, kembalikanStokPesanan } from './kontrak';
+
 scm.get('/ping', (c) => c.json({ modul: 'scm', status: 'kerangka', pengguna: c.get('pengguna').username }));

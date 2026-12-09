@@ -13,7 +13,7 @@
 --   * 7 layanan Konfy (CLAUDE.md bagian 6), 12 bahan (cair, satuan, alat), resep per layanan.
 --   * 17 pesanan yang mencakup semua tahapan, batal sebelum Packing (refund),
 --     klaim cuci ulang (garansi), promo / voucher / referral, dan Paket Hemat.
---   * Pembelian, 2 produksi batch, 1 stock opname, mutasi stok (kartu stok).
+--   * Pembelian, 2 produksi batch, mutasi stok (kartu stok). Stock opname tidak dipakai (dihapus atas permintaan owner).
 --   * Pendapatan, HPP, biaya, komisi, target margin.
 --   * Stok akhir sengaja memuat contoh status: Silica Gel = Hampir Habis, Label Thermal = Habis.
 --
@@ -74,7 +74,7 @@ INSERT INTO bahan (id, kode, nama, jenis, satuan, asal, harga_per_satuan, stok, 
   (1, 'AQUADEST', 'Aquadest', 'cair', 'ml', 'beli', 10.0, 13750.0, 2000.0, 1, 'contoh', 'Data contoh'),
   (2, 'SURFAKTAN', 'Surfaktan Ringan', 'cair', 'ml', 'beli', 60.0, 2850.0, 300.0, 1, 'contoh', 'Data contoh'),
   (3, 'BB_PARFUM', 'Bahan Baku Parfum', 'cair', 'ml', 'beli', 150.0, 700.0, 100.0, 1, 'contoh', 'Data contoh'),
-  (4, 'SABUN', 'Sabun Formula Konfy', 'cair', 'ml', 'produksi', 17.5, 400.0, 300.0, 1, 'contoh', 'Formula jadi hasil produksi batch. Data contoh'),
+  (4, 'SABUN', 'Sabun Formula Konfy', 'cair', 'ml', 'produksi', 17.5, 420.0, 300.0, 1, 'contoh', 'Formula jadi hasil produksi batch. Data contoh'),
   (5, 'PARFUM', 'Parfum Antibakteri', 'cair', 'ml', 'produksi', 38.0, 455.0, 100.0, 1, 'contoh', 'Formula jadi hasil produksi batch. Data contoh'),
   (6, 'DUSTBAG', 'Dust Bag (tas kain)', 'satuan', 'pcs', 'beli', 1500.0, 124.0, 30.0, 1, 'contoh', 'Data contoh'),
   (7, 'SILICA', 'Silica Gel', 'satuan', 'pcs', 'beli', 400.0, 8.0, 30.0, 1, 'contoh', 'Data contoh'),
@@ -174,9 +174,6 @@ INSERT INTO produksi_batch (id, kode, tanggal, bahan_hasil_id, jumlah_hasil, tot
   (1, 'BATCH-CONTOH-001', '2026-09-12 09:00:00', 4, 1000.0, 17500, 17.5, 'Data contoh', 1),
   (2, 'BATCH-CONTOH-002', '2026-09-12 10:00:00', 5, 500.0, 19000, 38.0, 'Data contoh', 1);
 
-INSERT INTO stock_opname (id, bahan_id, tanggal, stok_sistem, stok_fisik, selisih, sudah_dikoreksi, catatan, dibuat_oleh) VALUES
-  (1, 4, '2026-11-21 10:00:00', 460.0, 440.0, -20.0, 1, 'Contoh: sisa fisik kurang 20 ml', 2);
-
 -- Kartu stok (urut waktu)
 INSERT INTO mutasi_stok (id, bahan_id, tanggal, jenis, jumlah, harga_per_satuan, nilai, stok_setelah, pesanan_id, pembelian_id, produksi_batch_id, stock_opname_id, keterangan, dibuat_oleh) VALUES
   (1, 1, '2026-09-01 08:00:00', 'saldo_awal', 5000.0, 10.0, 50000, 5000.0, NULL, NULL, NULL, NULL, 'Saldo awal (contoh)', 1),
@@ -250,8 +247,7 @@ INSERT INTO mutasi_stok (id, bahan_id, tanggal, jenis, jumlah, harga_per_satuan,
   (69, 6, '2026-11-17 14:00:00', 'pemakaian_pesanan', -2.0, 1500.0, -3000, 125.0, 10, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
   (70, 7, '2026-11-17 14:00:00', 'pemakaian_pesanan', -2.0, 400.0, -800, 9.0, 10, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
   (71, 8, '2026-11-17 14:00:00', 'pemakaian_pesanan', -2.0, 150.0, -300, 1.0, 10, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
-  (72, 4, '2026-11-21 10:00:00', 'opname', -20.0, 17.5, -350, 440.0, NULL, NULL, NULL, 1, 'Koreksi hasil stock opname', 1),
-  (73, 4, '2026-11-26 10:00:00', 'pemakaian_pesanan', -40.0, 17.5, -700, 400.0, 11, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
+  (73, 4, '2026-11-26 10:00:00', 'pemakaian_pesanan', -40.0, 17.5, -700, 420.0, 11, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
   (74, 5, '2026-11-26 10:00:00', 'pemakaian_pesanan', -3.0, 38.0, -114, 455.0, 11, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
   (75, 6, '2026-11-26 10:00:00', 'pemakaian_pesanan', -1.0, 1500.0, -1500, 124.0, 11, NULL, NULL, NULL, 'Dipotong saat Packing', 1),
   (76, 7, '2026-11-26 10:00:00', 'pemakaian_pesanan', -1.0, 400.0, -400, 8.0, 11, NULL, NULL, NULL, 'Dipotong saat Packing', 1),

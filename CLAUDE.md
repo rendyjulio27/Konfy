@@ -90,6 +90,9 @@ https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 
 Anggota kelompok: Pandu, Rafan Zahir Riza, Timur Ahmad, Rendy Julio L Tobing, Genico Ridho Sakti P.
 
+**Tahap akhir (setelah Tugas 6): website Konfy** (sisi pelanggan + tampilan admin, lalu deploy).
+Keputusan dan urutan kerjanya ada di **`docs/rencana-website.md`**. Baca file itu sebelum mengerjakan bagian website.
+
 **Git:** setiap tugas di branch sendiri (`fitur-db-ui`, `fitur-erp`, `fitur-scm`, `fitur-crm`, `fitur-integrasi`).
 Selalu `pull` dari `main` sebelum mulai. Gabungkan ke `main` lewat Pull Request.
 
@@ -294,3 +297,4 @@ Sistem dianggap berhasil jika ketujuh skenario ini berjalan otomatis tanpa input
 | 2026-11-28 | Bagian 9: mencatat parameter `k: Konteks` dan sifat `async` pada fungsi kontrak (`src/server/shared/kontrak.ts`) | Worker tidak punya koneksi database global; dicatat sesuai aturan "nama fungsi boleh disesuaikan, harus dicatat di sini". |
 | 2026-12-09 | Stock opname dihapus (bagian 7.2, 8, 10, 10.1); contoh opname dihapus dari `db/seed.sql` | Permintaan owner Konfy (mitra) disampaikan Rafan. Tabel di skema dibiarkan agar tidak mengubah struktur database. |
 | 2026-12-15 | Bagian 9: mencatat implementasi penghubung Tugas 6 (pemicu, komisi awal bulan lewat Cron Trigger, uji integrasi); `wrangler.jsonc` dan `src/server/index.ts` ditambah jadwal | Tugas 6 selesai. Komisi awal bulan wajib menurut FigJam bagian 5 & 8 dan bagian 7.1; disetujui Rafan. |
+| 2026-12-16 | Bagian 5: menunjuk `docs/rencana-website.md` untuk tahap website Konfy | Keputusan dosen & owner soal website (tampil sebagai Konfy, terpisah dari website asli) perlu tercatat sebelum dikerjakan di sesi lain. |

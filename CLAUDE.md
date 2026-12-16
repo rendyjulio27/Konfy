@@ -65,12 +65,15 @@ https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 │   │   ├── crm/           ← API modul CRM (Tugas 5)
 │   │   ├── scm/           ← API modul SCM (Tugas 4)
 │   │   ├── erp/           ← API modul ERP (Tugas 3)
-│   │   └── integrasi/     ← penghubung antar modul (Tugas 6)
+│   │   ├── integrasi/     ← penghubung antar modul (Tugas 6)
+│   │   └── toko/          ← API publik website pelanggan, /api/toko (tahap website)
 │   └── web/
 │       ├── components/    ← komponen UI bersama + tema brand (Tugas 1)
 │       ├── crm/           ← halaman modul CRM (Tugas 5)
 │       ├── scm/           ← halaman modul SCM (Tugas 4)
-│       └── erp/           ← halaman modul ERP (Tugas 3)
+│       ├── erp/           ← halaman modul ERP (Tugas 3)
+│       └── toko/          ← website pelanggan di `/` (tahap website); panel admin di `/admin`
+├── public/                ← robots.txt, _headers (noindex), aset brand website (public/toko/)
 └── docs/                  ← catatan, rencana SaaS (Tugas 2), hasil uji integrasi (Tugas 6)
 ```
 
@@ -247,6 +250,8 @@ Aturan pemakaian:
   **Warna sekunder:** `#237D7E`, `#EAE4D6`, `#2E302F`, `#EFEFEF`.
   (Catatan: label kode warna di dokumen brand sempat tertukar. Konfirmasi ke tim jika ragu.)
 - **Font website:** Montserrat atau Inclusive Sans (fallback Helvetica). Playfair Display & TAN Songbird **tidak** untuk tampilan aplikasi.
+  **Pengecualian:** website pelanggan (`src/web/toko/`) meniru website Konfy asli: isi **Inter**, judul **Playfair Display**
+  (keduanya aset resmi di Drive kelompok; font judul asli, Recoleta, berlisensi berbayar). Panel admin tetap Montserrat.
 - **Gaya bahasa:** profesional, jelas, ramah (persona "Expert Peer"). Bahasa Indonesia.
 - Tampilan admin: bersih, mudah dibaca di laptop dan HP (responsif). Pengguna utama: superadmin & admin.
 
@@ -298,3 +303,4 @@ Sistem dianggap berhasil jika ketujuh skenario ini berjalan otomatis tanpa input
 | 2026-12-09 | Stock opname dihapus (bagian 7.2, 8, 10, 10.1); contoh opname dihapus dari `db/seed.sql` | Permintaan owner Konfy (mitra) disampaikan Rafan. Tabel di skema dibiarkan agar tidak mengubah struktur database. |
 | 2026-12-15 | Bagian 9: mencatat implementasi penghubung Tugas 6 (pemicu, komisi awal bulan lewat Cron Trigger, uji integrasi); `wrangler.jsonc` dan `src/server/index.ts` ditambah jadwal | Tugas 6 selesai. Komisi awal bulan wajib menurut FigJam bagian 5 & 8 dan bagian 7.1; disetujui Rafan. |
 | 2026-12-16 | Bagian 5: menunjuk `docs/rencana-website.md` untuk tahap website Konfy | Keputusan dosen & owner soal website (tampil sebagai Konfy, terpisah dari website asli) perlu tercatat sebelum dikerjakan di sesi lain. |
+| 2026-12-16 | Bagian 4: folder `src/server/toko/`, `src/web/toko/`, `public/`; bagian 11: pengecualian font website pelanggan | Tahap website (docs/rencana-website.md). Folder `toko` dan font Inter + Playfair Display disetujui Rafan. |

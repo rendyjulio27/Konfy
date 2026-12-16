@@ -27,7 +27,7 @@ npm run db:setup
 npm run dev
 ```
 
-Buka <http://localhost:5173>. Akun contoh (hanya untuk lokal): `admin_contoh` atau `owner_contoh`,
+Buka <http://localhost:5173> (website pelanggan) dan <http://localhost:5173/admin> (panel admin). Akun contoh (hanya untuk lokal): `admin_contoh` atau `owner_contoh`,
 kata sandi `KonfyContoh!2026`. **Jangan pernah menjalankan `db/seed.sql` di database produksi.**
 
 Perintah lain: `npm run cek-tipe` (periksa TypeScript), `npm run build` (bangun frontend).

@@ -23,6 +23,10 @@ export default {
         // Montserrat atau Inclusive Sans, cadangan Helvetica. Playfair Display & TAN Songbird
         // TIDAK dipakai di aplikasi (CLAUDE.md bagian 11).
         sans: ['Montserrat', '"Inclusive Sans"', 'Helvetica', 'Arial', 'sans-serif'],
+        // Website pelanggan (src/web/toko) meniru website Konfy: isi Inter, judul Playfair Display
+        // (aset resmi di Drive kelompok; disetujui Rafan 16 Des 2026, lihat CLAUDE.md bagian 11).
+        toko: ['Inter', 'Helvetica', 'Arial', 'sans-serif'],
+        judul: ['"Playfair Display"', 'Georgia', 'serif'],
       },
     },
   },

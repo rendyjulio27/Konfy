@@ -14,7 +14,7 @@ PIC: Rafan Zahir Riza · Ditulis: 16 Desember 2026 · Status: **disepakati, belu
 | Modul SCM (6 sub-menu; stock opname **dihapus** atas permintaan owner) | Selesai, di `main` (PR #9) |
 | Modul ERP (keuangan) | Selesai, di `main` |
 | Integrasi (pemicu bayar/Packing/batal/cuci ulang + komisi awal bulan) | Selesai, uji 51/51 di `docs/uji-integrasi.md` (PR #10) |
-| **Website Konfy (sisi pelanggan + tampilan admin)** | **Tahap berikutnya, isi file ini** |
+| **Website Konfy (sisi pelanggan + tampilan admin)** | Langkah 1 (survei) & 2 (sisi pelanggan) selesai, lihat bagian 7 |
 | Deploy ke Cloudflare | Setelah website selesai |
 
 ## 2. Keputusan yang sudah disepakati
@@ -90,9 +90,34 @@ Kerjakan satu langkah, tunjukkan hasilnya, lalu lanjut (CLAUDE.md bagian 14).
 | Label "contoh" di tampilan admin | **Tetap** ("Pelanggan Contoh 01", dst.) |
 | Nama folder halaman pelanggan | **`src/web/toko/`** disetujui |
 
+## 6a. Keputusan langkah 2 (disetujui Rafan, 16 Desember 2026)
+
+- PR #10 (integrasi) belum di-merge saat langkah 2 dikerjakan; branch website dibangun di atasnya. Rafan merge PR #10 dulu.
+- Font website pelanggan: isi Inter, judul Playfair Display (CLAUDE.md bagian 11, pengecualian).
+- Kode pesanan dari website: `SC-YYYYMMDD-NNNN` seperti website asli (admin tetap `KNF-SIM-…`).
+- **Dilewati** karena tenggat: login/daftar member (voucher tampil "Khusus member"), peta titik lokasi, restyle panel admin (langkah 3).
+- Commit tetap tercatat atas nama "Claude" sampai Rafan memberi nama & email yang boleh tampil di repo publik.
+
 ## 6. Rujukan
 
 - `CLAUDE.md`: aturan proyek, data layanan, aturan bisnis, brand.
 - `docs/uji-integrasi.md`: bukti integrasi berjalan (51/51).
 - FigJam kelompok (bagian 1–8): https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 - Website Konfy asli (hanya untuk disurvei): https://konfyshoecare.id
+
+## 7. Hasil langkah 2: sisi pelanggan
+
+| Alamat | Isi |
+|---|---|
+| `/` | Beranda: hero, strip angka, layanan, keunggulan, galeri #Konfy Touch, FAQ, footer |
+| `/layanan` | Buat Pesanan 2 langkah + Order Summary (add-on PRIORITAS+ & Premium Sandal, kode promo, kode staff) |
+| `/pesanan/:kode` | Invoice, hitung mundur bayar 24 jam, bayar simulasi (QRIS/GoPay/OVO/DANA/VA), status pesanan diperbarui tiap 15 detik |
+| `/lacak` | Tracking Order (kode + nomor HP) dan Pesanan Saya (tersimpan di perangkat) |
+| `/admin` | Panel admin lama (login), jalur menu tetap sama di bawah `/admin` |
+
+- API publik `/api/toko/*` (`src/server/toko/`) memakai fungsi CRM yang sama dengan admin: harga, add-on, dan diskon dihitung
+  server; pembayaran memicu pencatatan pendapatan ERP; Packing tetap memotong stok & menghitung HPP.
+- Pesanan hanya bisa dilihat/dibayar dengan kode pesanan + nomor HP pemesan. Pelanggan dikenali dari nomor HP (tanpa akun).
+- Pengaman: `public/robots.txt` (Disallow semua), `<meta name="robots" content="noindex">`, header `X-Robots-Tag` lewat `public/_headers`.
+  Tidak ada link ke WhatsApp/Instagram asli. Foto dust bag di Drive **tidak dipakai** karena labelnya memuat nama & nomor HP pelanggan asli.
+- Uji: `npx tsx src/server/integrasi/uji/uji-integrasi.mts` → 63/63 OK (12 cek baru untuk alur website).

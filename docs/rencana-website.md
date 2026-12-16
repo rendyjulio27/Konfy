@@ -78,17 +78,17 @@ Kerjakan satu langkah, tunjukkan hasilnya, lalu lanjut (CLAUDE.md bagian 14).
 - Uji integrasi tetap harus lolos setelah perubahan: `npx tsx src/server/integrasi/uji/uji-integrasi.mts`.
 - Commit dan PR atas nama Rafan; Rafan yang menekan tombol merge di GitHub.
 
-## 5. Belum diputuskan (tanyakan, jangan dikarang)
+## 5. Keputusan tambahan (dijawab Rafan, 16 Desember 2026)
 
-| Hal | Siapa yang memutuskan |
+| Hal | Keputusan |
 |---|---|
-| Batas waktu demo / pengumpulan ke dosen | Rafan |
-| Apakah owner bisa memberi screenshot atau rekaman panel admin website Konfy | Owner, lewat Rafan |
-| Aset brand resmi (logo, foto layanan, foto produk) untuk dipakai di website | Owner, lewat Rafan |
-| Apakah tombol kontak boleh diarahkan ke WhatsApp/Instagram asli Konfy | Owner |
-| Siapa anggota kelompok yang mengerjakan bagian website (dibagi atau Rafan sendiri) | Kelompok |
-| Label "contoh" dan nama seperti "Pelanggan Contoh 01" di tampilan admin: tetap, atau database versi online diisi data rekaan yang terlihat wajar (tetap fiktif) tanpa label "contoh" | Kelompok (mengubah aturan CLAUDE.md) |
-| Nama folder halaman pelanggan (usulan `src/web/toko/`) | Kelompok + PIC Tugas 1 |
+| Batas waktu demo / pengumpulan ke dosen | **18 Desember 2026, pukul 06.00** |
+| Screenshot/rekaman panel admin website Konfy | **Ada**, rekaman layar di folder Drive kelompok (lihat `docs/survei-website-konfy.md`) |
+| Aset brand resmi (logo, font, foto) | **Boleh dipakai**, ada di folder Drive yang sama |
+| Tombol kontak ke WhatsApp/Instagram asli Konfy | **Tidak boleh**. Tombol kontak tidak diarahkan ke kontak asli. |
+| Siapa yang mengerjakan bagian website | **Rafan sendiri** |
+| Label "contoh" di tampilan admin | **Tetap** ("Pelanggan Contoh 01", dst.) |
+| Nama folder halaman pelanggan | **`src/web/toko/`** disetujui |
 
 ## 6. Rujukan
 

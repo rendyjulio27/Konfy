@@ -20,6 +20,7 @@ import { crm } from '../../crm';
 import { scm } from '../../scm';
 import { erp } from '../../erp';
 import { integrasi, jadwalBulanan } from '../index';
+import { toko } from '../../toko';
 import { sesudahUbahStatus } from '../pemicu';
 import { catatKomisiBulanan, periodeBulanLalu } from '../komisi';
 
@@ -79,6 +80,7 @@ app.route('/crm', crm);
 app.route('/scm', scm);
 app.route('/erp', erp);
 app.route('/integrasi', integrasi);
+app.route('/toko', toko); // publik di aplikasi asli (sebelum wajibLogin)
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function api(metode: string, jalur: string, badan?: unknown): Promise<{ status: number; body: any }> {
@@ -270,6 +272,39 @@ cek('ERP: rincian komisi_staff berubah menjadi dicatat_erp', q1("SELECT COUNT(*)
 cek('ERP: biaya operasional laporan naik Rp140.000', (await keuangan()).biayaOperasional - biayaSebelumKomisi === 140000);
 const ulang = await catatKomisiBulanan(env, '2026-11');
 cek('Jadwal terulang tidak mencatat komisi dua kali (409)', ulang.status === 409 && q1("SELECT COUNT(*) c FROM biaya WHERE periode='2026-11'").c === 1, ulang);
+
+// ============================================================================= Website pelanggan
+console.log('\n[+] Website pelanggan: pesan -> bayar simulasi -> Packing, lewat API publik /api/toko');
+const sandal = q1("SELECT id FROM layanan WHERE kode='SANDAL'").id;
+const pesananToko = {
+  item: [{ layanan_id: sandal, jumlah: 1, tingkat_kotor: 'mild', harga_add_on: 999999, add_on: 'diabaikan' }],
+  add_on: ['prioritas', 'premium_sandal'],
+  kode_promo: 'PROMO-CONTOH10',
+  kode_referral: 'REF-STAF-CONTOH',
+};
+// 35.000 + add-on 2 x 10.000 = 55.000; promo 10% = 5.500; referral 3.000; + biaya layanan 1.000 = 47.500
+const hitung = await api('POST', '/toko/hitung', pesananToko);
+cek('Hitung tagihan: harga add-on dari server (klien tidak bisa mengubah), total Rp47.500', hitung.status === 200 && hitung.body.subtotal === 55000 && hitung.body.total_bayar === 47500, hitung.body);
+cek('Kode promo tidak dikenal ditolak (400)', (await api('POST', '/toko/hitung', { ...pesananToko, kode_promo: 'ASAL' })).status === 400);
+cek('Pesan tanpa nama ditolak (400)', (await api('POST', '/toko/pesanan', { ...pesananToko, no_hp: '081200000099', alamat: 'Jl. Contoh 1', detail_alamat: 'Pagar hijau' })).status === 400);
+const jmlPelanggan = q1('SELECT COUNT(*) c FROM pelanggan').c;
+const buatToko = await api('POST', '/toko/pesanan', { ...pesananToko, nama: 'Pelanggan Website Contoh', no_hp: '0812-0000-0099', alamat: 'Jl. Contoh 1', detail_alamat: 'Pagar hijau' });
+const kodeToko = buatToko.body.kode_pesanan;
+cek('Pesanan website dibuat dengan kode SC-YYYYMMDD-NNNN', buatToko.status === 201 && /^SC-\d{8}-\d{4}$/.test(kodeToko), buatToko.body);
+cek('CRM: pelanggan baru tercatat dari nomor HP (62...)', q1('SELECT COUNT(*) c FROM pelanggan').c === jmlPelanggan + 1 && q1("SELECT 1 x FROM pelanggan WHERE no_hp='6281200000099'")?.x === 1);
+cek('Lihat pesanan dengan nomor HP lain ditolak (404)', (await api('GET', `/toko/pesanan/${kodeToko}?hp=081299999999`)).status === 404);
+const lihat = await api('GET', `/toko/pesanan/${kodeToko}?hp=6281200000099`);
+cek('Lihat pesanan sendiri: Pesanan Masuk, menunggu pembayaran', lihat.status === 200 && lihat.body.status === 'pesanan_masuk' && lihat.body.status_pembayaran === 'menunggu' && lihat.body.total_bayar === 47500, lihat.body);
+cek('Bayar dengan nomor HP lain ditolak (404)', (await api('POST', `/toko/pesanan/${kodeToko}/bayar`, { hp: '081299999999', metode: 'QRIS' })).status === 404);
+const bayarToko = await api('POST', `/toko/pesanan/${kodeToko}/bayar`, { hp: '081200000099', metode: 'QRIS' });
+const idToko = q1('SELECT id FROM pesanan WHERE kode_pesanan=?', kodeToko).id;
+const pdToko = q1('SELECT pendapatan_bersih FROM pendapatan WHERE pesanan_id=?', idToko);
+cek('Bayar simulasi -> CRM lunas & ERP mencatat pendapatan bersih Rp47.500', bayarToko.status === 200 && q1('SELECT status_pembayaran s FROM pesanan WHERE id=?', idToko).s === 'lunas' && pdToko?.pendapatan_bersih === 47500, [bayarToko.body, pdToko]);
+cek('Bayar dua kali ditolak (409)', (await api('POST', `/toko/pesanan/${kodeToko}/bayar`, { hp: '081200000099', metode: 'QRIS' })).status === 409);
+await api('POST', '/toko/pesanan', { ...pesananToko, nama: 'Pelanggan Website Contoh', no_hp: '+62 812 0000 0099', alamat: 'Jl. Contoh 1', detail_alamat: 'Pagar hijau' });
+cek('Pesanan kedua dengan nomor HP sama memakai pelanggan yang sama', q1('SELECT COUNT(*) c FROM pelanggan').c === jmlPelanggan + 1);
+await majukan(idToko, 'packing');
+cek('Staf memajukan ke Packing -> SCM memotong stok & ERP menghitung HPP pesanan website', q1('SELECT COUNT(*) c FROM hpp_pesanan WHERE pesanan_id=?', idToko).c > 0 && q1('SELECT stok_terpotong_pada t FROM pesanan WHERE id=?', idToko).t !== null);
 
 // ============================================================================= Tanpa input ganda
 console.log('\n[✓] Tanpa input ganda');

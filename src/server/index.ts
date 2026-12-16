@@ -5,7 +5,7 @@ import { wajibLogin } from './shared/middleware';
 import { crm } from './crm';
 import { scm } from './scm';
 import { erp } from './erp';
-import { integrasi } from './integrasi';
+import { integrasi, jadwalBulanan } from './integrasi';
 
 /**
  * Pintu masuk API (Cloudflare Worker + Hono). Frontend disajikan sebagai static assets
@@ -19,6 +19,8 @@ import { integrasi } from './integrasi';
  *   /api/integrasi/* LOGIN  penghubung modul (Tugas 6)
  *
  * Urutan penting: rute publik didaftarkan SEBELUM middleware login.
+ *
+ * `scheduled`: jadwal Cron Trigger (wrangler.jsonc) untuk komisi bulanan otomatis (Tugas 6).
  */
 const app = new Hono<AppEnv>();
 
@@ -49,4 +51,7 @@ app.onError((galat, c) => {
   return c.json({ galat: 'Terjadi kesalahan pada server.' }, 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  scheduled: jadwalBulanan,
+} satisfies ExportedHandler<AppEnv['Bindings']>;

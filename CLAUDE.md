@@ -71,7 +71,7 @@ https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 │       ├── crm/           ← halaman modul CRM (Tugas 5)
 │       ├── scm/           ← halaman modul SCM (Tugas 4)
 │       └── erp/           ← halaman modul ERP (Tugas 3)
-└── docs/                  ← catatan, rencana SaaS (Tugas 2)
+└── docs/                  ← catatan, rencana SaaS (Tugas 2), hasil uji integrasi (Tugas 6)
 ```
 
 **Aturan:** setiap orang **hanya mengubah folder tugasnya sendiri**. Jika butuh perubahan di `shared/`,
@@ -89,6 +89,9 @@ https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 | 6 | Hubungkan ERP, SCM & CRM | Rafan | Tugas 3, 4, 5 selesai |
 
 Anggota kelompok: Pandu, Rafan Zahir Riza, Timur Ahmad, Rendy Julio L Tobing, Genico Ridho Sakti P.
+
+**Tahap akhir (setelah Tugas 6): website Konfy** (sisi pelanggan + tampilan admin, lalu deploy).
+Keputusan dan urutan kerjanya ada di **`docs/rencana-website.md`**. Baca file itu sebelum mengerjakan bagian website.
 
 **Git:** setiap tugas di branch sendiri (`fitur-db-ui`, `fitur-erp`, `fitur-scm`, `fitur-crm`, `fitur-integrasi`).
 Selalu `pull` dari `main` sebelum mulai. Gabungkan ke `main` lewat Pull Request.
@@ -202,6 +205,16 @@ Nama fungsi boleh disesuaikan PIC Tugas 6, tapi harus dicatat di sini.
 semua fungsi bersifat `async` dan menerima `k: Konteks` (berisi koneksi database `db`) sebagai parameter pertama,
 karena Cloudflare Workers tidak punya koneksi database global. Contoh: `potongStokPesanan(k, idPesanan)`.
 
+**Implementasi penghubung (Tugas 6, sudah berjalan)** di `src/server/integrasi/`:
+- `pemicu.ts` dipasang ke titik sambung CRM `pemicuCrm` (`src/server/crm/pemicu.ts`) saat Worker dimuat:
+  `sesudahBayar` → `catatPendapatan`; `sesudahUbahStatus` ke Packing → `potongStokPesanan` lalu `catatHpp`
+  (pesanan biasa) atau `catatBiayaGaransi` (cuci ulang); ke Dibatalkan → `batalkanPendapatan`.
+  `kembalikanStokPesanan` tidak dipakai, karena CRM hanya mengizinkan pembatalan sebelum Packing.
+- `komisi.ts`: komisi awal bulan lewat **Cron Trigger** Cloudflare (`wrangler.jsonc` → `triggers.crons`,
+  tiap tanggal 1 pukul 08.00 WIB). Memanggil rute ERP `POST /api/erp/biaya/komisi` untuk periode bulan lalu,
+  tercatat atas nama sistem (`dibuat_oleh` kosong). `src/server/index.ts` mengekspor `fetch` dan `scheduled`.
+- Uji tujuh skenario bagian 15: `npx tsx src/server/integrasi/uji/uji-integrasi.mts`, hasil di `docs/uji-integrasi.md`.
+
 ## 10. Database
 
 - Penamaan tabel & kolom: **bahasa Indonesia, snake_case** (contoh: `bahan`, `resep_layanan`, `mutasi_stok`).
@@ -283,3 +296,5 @@ Sistem dianggap berhasil jika ketujuh skenario ini berjalan otomatis tanpa input
 | 2026-11-28 | Menambah tabel `pengguna` dan `komisi_staff` (bagian 10, 10.1); menyesuaikan bagian 7.1, 12, dan 13 | Login admin dan komisi bulanan punya aturan di file ini tetapi belum punya tempat data. Disepakati kelompok (pilihan: tambah keduanya). |
 | 2026-11-28 | Bagian 9: mencatat parameter `k: Konteks` dan sifat `async` pada fungsi kontrak (`src/server/shared/kontrak.ts`) | Worker tidak punya koneksi database global; dicatat sesuai aturan "nama fungsi boleh disesuaikan, harus dicatat di sini". |
 | 2026-12-09 | Stock opname dihapus (bagian 7.2, 8, 10, 10.1); contoh opname dihapus dari `db/seed.sql` | Permintaan owner Konfy (mitra) disampaikan Rafan. Tabel di skema dibiarkan agar tidak mengubah struktur database. |
+| 2026-12-15 | Bagian 9: mencatat implementasi penghubung Tugas 6 (pemicu, komisi awal bulan lewat Cron Trigger, uji integrasi); `wrangler.jsonc` dan `src/server/index.ts` ditambah jadwal | Tugas 6 selesai. Komisi awal bulan wajib menurut FigJam bagian 5 & 8 dan bagian 7.1; disetujui Rafan. |
+| 2026-12-16 | Bagian 5: menunjuk `docs/rencana-website.md` untuk tahap website Konfy | Keputusan dosen & owner soal website (tampil sebagai Konfy, terpisah dari website asli) perlu tercatat sebelum dikerjakan di sesi lain. |

@@ -1,18 +1,23 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../shared/env';
+import { pemicuCrm } from '../crm';
+import { pasangPemicu } from './pemicu';
 
 /**
- * Penghubung ERP, SCM & CRM (Tugas 6). Dipasang di /api/integrasi.
- * Folder ini hanya diubah oleh PIC Tugas 6, dan baru dikerjakan setelah Tugas 3, 4, 5 selesai.
+ * Penghubung ERP, SCM & CRM (Tugas 6, PIC Rafan). Dipasang di /api/integrasi.
  *
- * Tugasnya memanggil fungsi kontrak (../shared/kontrak.ts) pada saat yang tepat
- * (CLAUDE.md bagian 7.1):
- *   pembayaran terverifikasi   -> ERP.CatatPendapatan
- *   pesanan masuk Packing      -> SCM.PotongStokPesanan lalu ERP.CatatHpp
- *   pesanan dibatalkan         -> ERP.BatalkanPendapatan (stok tidak dipotong bila belum Packing)
- *   klaim cuci ulang           -> SCM.PotongStokPesanan lalu ERP.CatatBiayaGaransi
- * Uji akhirnya: tujuh skenario di CLAUDE.md bagian 15.
+ *   pemicu.ts : reaksi SCM & ERP terhadap perubahan CRM (bayar, Packing, batal, cuci ulang)
+ *   komisi.ts : komisi bulanan otomatis tiap awal bulan (Cron Trigger)
+ *
+ * Pemicu dipasang sekali saat Worker dimuat, karena src/server/index.ts mengimpor modul ini.
+ * Uji akhirnya: tujuh skenario di CLAUDE.md bagian 15 (hasil: docs/uji-integrasi.md).
  */
+pasangPemicu(pemicuCrm);
+
+export { jadwalBulanan } from './komisi';
+
 export const integrasi = new Hono<AppEnv>();
 
-integrasi.get('/ping', (c) => c.json({ modul: 'integrasi', status: 'kerangka', pengguna: c.get('pengguna').username }));
+integrasi.get('/ping', (c) =>
+  c.json({ modul: 'integrasi', status: 'berjalan', pemicu: ['sesudahBayar', 'sesudahUbahStatus'], pengguna: c.get('pengguna').username }),
+);

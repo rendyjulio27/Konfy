@@ -20,7 +20,13 @@
       // Untuk pengembangan lokal (--local), nilai sementara ini sudah cukup.
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
-  ]
+  ],
+
+  // Jadwal otomatis (Tugas 6): komisi bulan lalu masuk ERP tiap tanggal 1 pukul 08.00 WIB (01.00 UTC).
+  // Uji lokal: `npx wrangler dev --test-scheduled`, lalu buka http://localhost:8787/__scheduled?cron=0+1+1+*+*
+  "triggers": {
+    "crons": ["0 1 1 * *"]
+  }
 
   // RAHASIA (mis. SESSION_SECRET) JANGAN ditulis di sini. Repo ini publik.
   //  - Lokal : taruh di file .dev.vars (sudah di-.gitignore, contoh: .dev.vars.example)

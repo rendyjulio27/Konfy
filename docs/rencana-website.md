@@ -137,3 +137,8 @@ Kerjakan satu langkah, tunjukkan hasilnya, lalu lanjut (CLAUDE.md bagian 14).
   Header `X-Robots-Tag: noindex, nofollow` dipasang langsung oleh Worker untuk semua halaman.
 - Dicek di alamat online: `/`, `/layanan`, `/admin`, `/robots.txt`, gambar, `GET /api/toko/layanan` → 200;
   login `rafan` berhasil dan melihat 17 pesanan; login `owner_contoh` dengan kata sandi README → 401.
+- 17 Des 2026: revisi Home dari tim kreatif & owner dipasang (nama pelanggan di testimoni diganti inisial). Kode promo
+  **AFTERFEST14** (14%, tanpa batas rupiah, berlaku mulai 17 Des 2026) ditambahkan **hanya di database online**, sesuai
+  banner ke-4. Promo berlaku untuk seluruh pesanan, bukan hanya Deep Cleaning, karena tabel `promo` belum punya kolom layanan.
+  Uji online: pesan Deep Cleaning + AFTERFEST14 → Rp52.600 → bayar QRIS → Lunas → pendapatan ERP Rp52.600 → tampil di admin;
+  pesanan uji lalu dihapus. Uji integrasi lokal 63/63 OK.

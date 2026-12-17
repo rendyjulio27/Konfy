@@ -47,14 +47,14 @@ export const METODE_BAYAR = ['QRIS', 'GoPay', 'OVO', 'DANA', 'Virtual Account'] 
 export const FAQ = [
   {
     t: 'Bagaimana cara melacak pesanan saya?',
-    j: 'Untuk melacak pesanan, anda dapat klik pada bagian Pesanan Saya atau Tracking Order. Pada halaman tersebut anda dapat melihat daftar pesanan, status order, dan riwayat pesanan.',
+    j: 'Untuk melacak pesanan, anda dapat klik pada bagian Pesanan Saya atau Live Tracking/Tracking Order, pada halaman tersebut anda dapat melihat daftar pesanan, status order, dan riwayat pesanan.',
   },
   { t: 'Dapatkah saya membatalkan pesanan?', j: 'Untuk pesanan yang sudah dalam proses pengerjaan, pembatalan tidak dapat dilakukan.' },
   {
     t: 'Berapa lama pengerjaan cuci sepatu?',
-    j: 'Layanan standar memakan waktu 2-4 hari kerja setelah barang diterima. Layanan Express selesai dalam 24 jam (hanya untuk layanan Cleaning). Waktu pengerjaan juga bergantung pada jenis layanan dan kondisi sepatu.',
+    j: 'Layanan standar memakan waktu 2-4 hari kerja setelah barang diterima. Layanan Express selesai dalam 24 jam (Hanya untuk Layanan Cleaning). Waktu pengerjaan juga bergantung pada jenis layanan (Deep Cleaning, Fast Clean, dll) dan kondisi sepatu.',
   },
-  { t: 'Apakah ada garansi?', j: 'Ya, kami memberikan garansi kepuasan 100%. Jika hasil tidak sesuai atau masih kotor, kami akan mencuci sepatu gratis 1x tanpa dikenakan biaya.' },
+  { t: 'Apakah ada garansi?', j: 'Ya, kami memberikan garansi kepuasan 100%. Jika hasil tidak sesuai, masih kotor, kami akan mencuci sepatu gratis 1x tanpa dikenakan biaya.' },
 ];
 
 // ----------------------------------------------------------------------------- Pesanan Saya (disimpan di perangkat)

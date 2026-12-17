@@ -19,6 +19,12 @@ export default {
           abu: '#EFEFEF', // sekunder
         },
       },
+      // Running text beranda, sama dengan website Konfy (durasi lewat --duration).
+      keyframes: {
+        marquee: { to: { transform: 'translateX(calc(-100% - var(--gap, 0rem)))' } },
+        'faq-masuk': { from: { opacity: '0', transform: 'scale(.95)' } },
+      },
+      animation: { marquee: 'marquee var(--duration, 30s) linear infinite' },
       fontFamily: {
         // Montserrat atau Inclusive Sans, cadangan Helvetica. Playfair Display & TAN Songbird
         // TIDAK dipakai di aplikasi (CLAUDE.md bagian 11).

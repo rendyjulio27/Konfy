@@ -16,14 +16,11 @@ git clone https://github.com/rendyjulio27/Konfy.git
 cd Konfy
 npm install
 
-# rahasia lokal (file ini TIDAK ikut ke GitHub)
-cp .dev.vars.example .dev.vars
-# lalu buka .dev.vars dan ganti SESSION_SECRET dengan teks acak minimal 32 karakter
-
 # siapkan database lokal (skema + data contoh)
 npm run db:setup
 
 # jalankan (API di :8787, tampilan di :5173)
+# pertama kali: file rahasia lokal .dev.vars dibuat otomatis (tidak ikut ke GitHub)
 npm run dev
 ```
 

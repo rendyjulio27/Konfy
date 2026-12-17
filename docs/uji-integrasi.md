@@ -1,6 +1,6 @@
 # Uji Integrasi ERP–SCM–CRM (Tugas 6)
 
-PIC: Rafan Zahir Riza · Tanggal uji: 15 Desember 2026 · Hasil: **51 dari 51 pemeriksaan lolos**
+PIC: Rafan Zahir Riza · Tanggal uji: 15 Desember 2026, diulang 16 Desember 2026 setelah website pelanggan ditambah · Hasil: **63 dari 63 pemeriksaan lolos**
 
 Dokumen ini mencatat bukti bahwa ketiga modul sudah terhubung: staf cukup melakukan **satu aksi**
 (bayar, ubah status, catat pembelian/produksi), dan modul lain ikut berubah sendiri tanpa input ganda
@@ -33,6 +33,7 @@ Data uji: database contoh (`db/seed.sql`). Angka resep dan harga adalah data con
 | 5 | Riwayat transaksi pelanggan diperbarui | Ubah status ke Selesai | Poin pelanggan bertambah, pesanan muncul di riwayat, laba pesanan (Rp108.000 − HPP) masuk laporan | Lolos |
 | 6 | Pembatalan / retur | Batalkan pesanan di tahap Inspeksi; buat klaim cuci ulang dari pesanan Selesai | Batal: pembayaran jadi refund, pendapatan dibatalkan, stok tidak dipotong. Pesanan lewat Packing tidak bisa dibatalkan. Cuci ulang: bahan dipotong lagi, tercatat biaya garansi, tanpa pendapatan | Lolos |
 | 7 | Produksi batch sabun | Catat produksi 1.000 ml dari aquadest 900 ml + surfaktan 100 ml | Bahan baku berkurang, sabun +1.000 ml, modal per ml = Rp15.000 / 1.000 ml = Rp15, HPP pesanan berikutnya memakai modal terbaru | Lolos |
+| W | Pesan dari website pelanggan | Pelanggan memesan & membayar di `/layanan` (API publik `/api/toko`), staf memajukan ke Packing | Harga add-on dihitung server (nilai dari klien diabaikan), kode promo salah ditolak, kode pesanan `SC-YYYYMMDD-NNNN`, pelanggan dikenali dari nomor HP, pesanan tidak bisa dilihat/dibayar dengan nomor HP lain, bayar → lunas & pendapatan bersih Rp47.500 tercatat di ERP, bayar ulang ditolak, Packing → stok terpotong & HPP tercatat | Lolos |
 | + | Komisi awal bulan | (tidak ada, jadwal otomatis) | Jadwal 1 Des 2026 mencatat komisi teknisi November Rp140.000 atas nama sistem; dijalankan ulang tidak dobel | Lolos |
 
 Pemeriksaan penutup: stok setiap bahan sama dengan jumlah seluruh mutasinya di kartu stok, dan setiap

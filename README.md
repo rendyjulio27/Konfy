@@ -27,7 +27,7 @@ npm run db:setup
 npm run dev
 ```
 
-Buka <http://localhost:5173>. Akun contoh (hanya untuk lokal): `admin_contoh` atau `owner_contoh`,
+Buka <http://localhost:5173> (website pelanggan) dan <http://localhost:5173/admin> (panel admin). Akun contoh (hanya untuk lokal): `admin_contoh` atau `owner_contoh`,
 kata sandi `KonfyContoh!2026`. **Jangan pernah menjalankan `db/seed.sql` di database produksi.**
 
 Perintah lain: `npm run cek-tipe` (periksa TypeScript), `npm run build` (bangun frontend).
@@ -124,3 +124,8 @@ npm run deploy
 ```
 
 Buat akun admin asli dengan kata sandi sendiri; **jangan** menjalankan `db/seed.sql` di `--remote`.
+
+Deploy kelompok saat ini: **https://konfy.sim-kelompok7.workers.dev**, dibuat dengan `npm run deploy:bundel`
+(file tampilan dibundel ke dalam Worker; alasannya di `docs/rencana-website.md` bagian 8). Dari laptop sendiri,
+`npm run deploy` biasa juga boleh. Setelah `database_id` online dipakai, jalankan `npm run db:setup` sekali
+supaya database lokal untuk ID itu terisi.

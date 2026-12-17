@@ -16,9 +16,9 @@
     {
       "binding": "DB",
       "database_name": "konfy-db",
-      // GANTI database_id ini dengan hasil `npx wrangler d1 create konfy-db` SEBELUM deploy.
-      // Untuk pengembangan lokal (--local), nilai sementara ini sudah cukup.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // Database online di akun Cloudflare kelompok (dibuat 17 Des 2026). ID ini bukan rahasia.
+      // Pengembangan lokal (--local) tetap memakai database lokal, tidak menyentuh database online.
+      "database_id": "2376a267-7e34-4af7-a587-b7f0932e1660"
     }
   ],
 

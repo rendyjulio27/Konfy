@@ -14,7 +14,7 @@ PIC: Rafan Zahir Riza · Ditulis: 16 Desember 2026 · Status: **disepakati, belu
 | Modul SCM (6 sub-menu; stock opname **dihapus** atas permintaan owner) | Selesai, di `main` (PR #9) |
 | Modul ERP (keuangan) | Selesai, di `main` |
 | Integrasi (pemicu bayar/Packing/batal/cuci ulang + komisi awal bulan) | Selesai, uji 51/51 di `docs/uji-integrasi.md` (PR #10) |
-| **Website Konfy (sisi pelanggan + tampilan admin)** | **Tahap berikutnya, isi file ini** |
+| **Website Konfy (sisi pelanggan + tampilan admin)** | Langkah 1 (survei) & 2 (sisi pelanggan) selesai, lihat bagian 7 |
 | Deploy ke Cloudflare | Setelah website selesai |
 
 ## 2. Keputusan yang sudah disepakati
@@ -78,17 +78,25 @@ Kerjakan satu langkah, tunjukkan hasilnya, lalu lanjut (CLAUDE.md bagian 14).
 - Uji integrasi tetap harus lolos setelah perubahan: `npx tsx src/server/integrasi/uji/uji-integrasi.mts`.
 - Commit dan PR atas nama Rafan; Rafan yang menekan tombol merge di GitHub.
 
-## 5. Belum diputuskan (tanyakan, jangan dikarang)
+## 5. Keputusan tambahan (dijawab Rafan, 16 Desember 2026)
 
-| Hal | Siapa yang memutuskan |
+| Hal | Keputusan |
 |---|---|
-| Batas waktu demo / pengumpulan ke dosen | Rafan |
-| Apakah owner bisa memberi screenshot atau rekaman panel admin website Konfy | Owner, lewat Rafan |
-| Aset brand resmi (logo, foto layanan, foto produk) untuk dipakai di website | Owner, lewat Rafan |
-| Apakah tombol kontak boleh diarahkan ke WhatsApp/Instagram asli Konfy | Owner |
-| Siapa anggota kelompok yang mengerjakan bagian website (dibagi atau Rafan sendiri) | Kelompok |
-| Label "contoh" dan nama seperti "Pelanggan Contoh 01" di tampilan admin: tetap, atau database versi online diisi data rekaan yang terlihat wajar (tetap fiktif) tanpa label "contoh" | Kelompok (mengubah aturan CLAUDE.md) |
-| Nama folder halaman pelanggan (usulan `src/web/toko/`) | Kelompok + PIC Tugas 1 |
+| Batas waktu demo / pengumpulan ke dosen | **18 Desember 2026, pukul 06.00** |
+| Screenshot/rekaman panel admin website Konfy | **Ada**, rekaman layar di folder Drive kelompok (lihat `docs/survei-website-konfy.md`) |
+| Aset brand resmi (logo, font, foto) | **Boleh dipakai**, ada di folder Drive yang sama |
+| Tombol kontak ke WhatsApp/Instagram asli Konfy | **Tidak boleh**. Tombol kontak tidak diarahkan ke kontak asli. |
+| Siapa yang mengerjakan bagian website | **Rafan sendiri** |
+| Label "contoh" di tampilan admin | **Tetap** ("Pelanggan Contoh 01", dst.) |
+| Nama folder halaman pelanggan | **`src/web/toko/`** disetujui |
+
+## 6a. Keputusan langkah 2 (disetujui Rafan, 16 Desember 2026)
+
+- PR #10 (integrasi) belum di-merge saat langkah 2 dikerjakan; branch website dibangun di atasnya. Rafan merge PR #10 dulu.
+- Font website pelanggan: isi Inter, judul Playfair Display (CLAUDE.md bagian 11, pengecualian).
+- Kode pesanan dari website: `SC-YYYYMMDD-NNNN` seperti website asli (admin tetap `KNF-SIM-…`).
+- **Dilewati** karena tenggat: login/daftar member (voucher tampil "Khusus member"), peta titik lokasi, restyle panel admin (langkah 3).
+- Commit tetap tercatat atas nama "Claude" sampai Rafan memberi nama & email yang boleh tampil di repo publik.
 
 ## 6. Rujukan
 
@@ -96,3 +104,41 @@ Kerjakan satu langkah, tunjukkan hasilnya, lalu lanjut (CLAUDE.md bagian 14).
 - `docs/uji-integrasi.md`: bukti integrasi berjalan (51/51).
 - FigJam kelompok (bagian 1–8): https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 - Website Konfy asli (hanya untuk disurvei): https://konfyshoecare.id
+
+## 7. Hasil langkah 2: sisi pelanggan
+
+| Alamat | Isi |
+|---|---|
+| `/` | Beranda: hero, strip angka, layanan, keunggulan, galeri #Konfy Touch, FAQ, footer |
+| `/layanan` | Buat Pesanan 2 langkah + Order Summary (add-on PRIORITAS+ & Premium Sandal, kode promo, kode staff) |
+| `/pesanan/:kode` | Invoice, hitung mundur bayar 24 jam, bayar simulasi (QRIS/GoPay/OVO/DANA/VA), status pesanan diperbarui tiap 15 detik |
+| `/lacak` | Tracking Order (kode + nomor HP) dan Pesanan Saya (tersimpan di perangkat) |
+| `/admin` | Panel admin lama (login), jalur menu tetap sama di bawah `/admin` |
+
+- API publik `/api/toko/*` (`src/server/toko/`) memakai fungsi CRM yang sama dengan admin: harga, add-on, dan diskon dihitung
+  server; pembayaran memicu pencatatan pendapatan ERP; Packing tetap memotong stok & menghitung HPP.
+- Pesanan hanya bisa dilihat/dibayar dengan kode pesanan + nomor HP pemesan. Pelanggan dikenali dari nomor HP (tanpa akun).
+- Pengaman: `public/robots.txt` (Disallow semua), `<meta name="robots" content="noindex">`, header `X-Robots-Tag` lewat `public/_headers`.
+  Tidak ada link ke WhatsApp/Instagram asli. Foto dust bag di Drive **tidak dipakai** karena labelnya memuat nama & nomor HP pelanggan asli.
+- Uji: `npx tsx src/server/integrasi/uji/uji-integrasi.mts` → 63/63 OK (12 cek baru untuk alur website).
+
+## 8. Hasil langkah 4: deploy (17 Desember 2026)
+
+- Alamat: **https://konfy.sim-kelompok7.workers.dev** (website pelanggan di `/`, panel admin di `/admin`).
+  Akun Cloudflare milik Rafan, paket gratis. Database D1 `konfy-db` (ID di `wrangler.jsonc`).
+- Database online diisi `db/schema.sql` + salinan `db/seed.sql` yang **tidak** di-commit: kedua akun contoh
+  (`owner_contoh`, `admin_contoh`) dinonaktifkan dan hash-nya diganti kata sandi acak, lalu dibuat satu superadmin
+  `rafan` dengan kata sandi acak (diberikan ke Rafan langsung, tidak ada di repo). Data pesanan/bahan tetap data contoh.
+- `SESSION_SECRET` dipasang sebagai Secret Cloudflare (nilai acak, tidak tersimpan di mana pun selain Cloudflare).
+- **Cara deploy berbeda dari rencana:** unggahan static assets ditolak (401) dari lingkungan cloud yang dipakai,
+  karena proxy jaringannya menimpa tanda izin unggah. Atas persetujuan Rafan, file tampilan dibundel ke dalam Worker:
+  `npm run deploy:bundel` (`scripts/bundel-aset.mjs` + `wrangler.produksi.jsonc`). Tetap satu Worker yang menyajikan
+  API dan tampilan; pengembangan lokal dan `npm run deploy` biasa tidak berubah dan bisa dipakai lagi dari laptop.
+  Header `X-Robots-Tag: noindex, nofollow` dipasang langsung oleh Worker untuk semua halaman.
+- Dicek di alamat online: `/`, `/layanan`, `/admin`, `/robots.txt`, gambar, `GET /api/toko/layanan` → 200;
+  login `rafan` berhasil dan melihat 17 pesanan; login `owner_contoh` dengan kata sandi README → 401.
+- 17 Des 2026: revisi Home dari tim kreatif & owner dipasang (nama pelanggan di testimoni diganti inisial). Kode promo
+  **AFTERFEST14** (14%, tanpa batas rupiah, berlaku mulai 17 Des 2026) ditambahkan **hanya di database online**, sesuai
+  banner ke-4. Promo berlaku untuk seluruh pesanan, bukan hanya Deep Cleaning, karena tabel `promo` belum punya kolom layanan.
+  Uji online: pesan Deep Cleaning + AFTERFEST14 → Rp52.600 → bayar QRIS → Lunas → pendapatan ERP Rp52.600 → tampil di admin;
+  pesanan uji lalu dihapus. Uji integrasi lokal 63/63 OK.

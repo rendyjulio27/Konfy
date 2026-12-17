@@ -6,6 +6,7 @@ import { crm } from './crm';
 import { scm } from './scm';
 import { erp } from './erp';
 import { integrasi, jadwalBulanan } from './integrasi';
+import { toko } from './toko';
 
 /**
  * Pintu masuk API (Cloudflare Worker + Hono). Frontend disajikan sebagai static assets
@@ -13,6 +14,7 @@ import { integrasi, jadwalBulanan } from './integrasi';
  *
  *   /api/kesehatan  publik  cek server & database hidup
  *   /api/auth/*     publik  login, keluar, siapa saya
+ *   /api/toko/*     publik  website pelanggan: layanan, pesan, bayar simulasi, lacak (docs/rencana-website.md)
  *   /api/crm/*      LOGIN   modul CRM        (Tugas 5)
  *   /api/scm/*      LOGIN   modul SCM        (Tugas 4)
  *   /api/erp/*      LOGIN   modul ERP        (Tugas 3)
@@ -35,6 +37,7 @@ app.get('/api/kesehatan', async (c) => {
 });
 
 app.route('/api/auth', ruteAuth);
+app.route('/api/toko', toko);
 
 // Semua yang di bawah ini WAJIB login.
 app.use('/api/*', wajibLogin);

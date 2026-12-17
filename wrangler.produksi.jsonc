@@ -1,0 +1,19 @@
+{
+  // Deploy cadangan (docs/rencana-website.md bagian 8): sama dengan wrangler.jsonc, tetapi file tampilan
+  // dibundel ke dalam Worker (scripts/bundel-aset.mjs), bukan diunggah sebagai static assets.
+  // Jalankan: npm run deploy:bundel. Pengembangan lokal tetap memakai wrangler.jsonc.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "konfy",
+  "main": "dist/worker-produksi.mjs",
+  "compatibility_date": "2025-09-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "konfy-db",
+      "database_id": "2376a267-7e34-4af7-a587-b7f0932e1660"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 1 1 * *"]
+  }
+}

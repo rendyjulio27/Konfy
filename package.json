@@ -19,7 +19,8 @@
     "db:skema": "wrangler d1 execute konfy-db --local --file=db/schema.sql",
     "db:seed": "wrangler d1 execute konfy-db --local --file=db/seed.sql",
     "db:setup": "npm run db:reset && npm run db:skema && npm run db:seed",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:bundel": "npm run build && node scripts/bundel-aset.mjs && wrangler deploy -c wrangler.produksi.jsonc"
   },
   "dependencies": {
     "hono": "^4.7.0",

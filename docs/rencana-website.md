@@ -121,3 +121,19 @@ Kerjakan satu langkah, tunjukkan hasilnya, lalu lanjut (CLAUDE.md bagian 14).
 - Pengaman: `public/robots.txt` (Disallow semua), `<meta name="robots" content="noindex">`, header `X-Robots-Tag` lewat `public/_headers`.
   Tidak ada link ke WhatsApp/Instagram asli. Foto dust bag di Drive **tidak dipakai** karena labelnya memuat nama & nomor HP pelanggan asli.
 - Uji: `npx tsx src/server/integrasi/uji/uji-integrasi.mts` → 63/63 OK (12 cek baru untuk alur website).
+
+## 8. Hasil langkah 4: deploy (17 Desember 2026)
+
+- Alamat: **https://konfy.sim-kelompok7.workers.dev** (website pelanggan di `/`, panel admin di `/admin`).
+  Akun Cloudflare milik Rafan, paket gratis. Database D1 `konfy-db` (ID di `wrangler.jsonc`).
+- Database online diisi `db/schema.sql` + salinan `db/seed.sql` yang **tidak** di-commit: kedua akun contoh
+  (`owner_contoh`, `admin_contoh`) dinonaktifkan dan hash-nya diganti kata sandi acak, lalu dibuat satu superadmin
+  `rafan` dengan kata sandi acak (diberikan ke Rafan langsung, tidak ada di repo). Data pesanan/bahan tetap data contoh.
+- `SESSION_SECRET` dipasang sebagai Secret Cloudflare (nilai acak, tidak tersimpan di mana pun selain Cloudflare).
+- **Cara deploy berbeda dari rencana:** unggahan static assets ditolak (401) dari lingkungan cloud yang dipakai,
+  karena proxy jaringannya menimpa tanda izin unggah. Atas persetujuan Rafan, file tampilan dibundel ke dalam Worker:
+  `npm run deploy:bundel` (`scripts/bundel-aset.mjs` + `wrangler.produksi.jsonc`). Tetap satu Worker yang menyajikan
+  API dan tampilan; pengembangan lokal dan `npm run deploy` biasa tidak berubah dan bisa dipakai lagi dari laptop.
+  Header `X-Robots-Tag: noindex, nofollow` dipasang langsung oleh Worker untuk semua halaman.
+- Dicek di alamat online: `/`, `/layanan`, `/admin`, `/robots.txt`, gambar, `GET /api/toko/layanan` → 200;
+  login `rafan` berhasil dan melihat 17 pesanan; login `owner_contoh` dengan kata sandi README → 401.

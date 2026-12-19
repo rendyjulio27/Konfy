@@ -1,6 +1,6 @@
 # Rencana Website Konfy (tahap akhir)
 
-PIC: Rafan Zahir Riza · Ditulis: 16 Desember 2026 · Status: **disepakati, belum dikerjakan**
+PIC: Rafan Zahir Riza · Ditulis: 16 Desember 2026 · Status: **selesai, website online sejak 17 Desember 2026**
 
 > **Untuk AI yang membaca file ini:** baca `CLAUDE.md` dulu, lalu file ini. Isi file ini adalah keputusan
 > **terakhir yang masih berlaku**. Jika ada catatan lama (chat, brief) yang bertentangan, ikuti file ini.
@@ -15,7 +15,7 @@ PIC: Rafan Zahir Riza · Ditulis: 16 Desember 2026 · Status: **disepakati, belu
 | Modul ERP (keuangan) | Selesai, di `main` |
 | Integrasi (pemicu bayar/Packing/batal/cuci ulang + komisi awal bulan) | Selesai, uji 51/51 di `docs/uji-integrasi.md` (PR #10) |
 | **Website Konfy (sisi pelanggan + tampilan admin)** | Langkah 1 (survei) & 2 (sisi pelanggan) selesai, lihat bagian 7 |
-| Deploy ke Cloudflare | Setelah website selesai |
+| Deploy ke Cloudflare | Selesai, lihat bagian 8 |
 
 ## 2. Keputusan yang sudah disepakati
 

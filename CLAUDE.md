@@ -49,7 +49,7 @@ https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py
 - **Database:** **Cloudflare D1** (SQLite). Skema di `db/schema.sql`, data contoh di `db/seed.sql`.
 - **Frontend:** **React + Vite + Tailwind CSS**, disajikan sebagai static assets dari Worker yang sama.
 - **Bahasa:** TypeScript.
-- **Repo:** GitHub `rendyjulio27/Konfy`.
+- **Repo:** GitHub `rendyjulio27/Konfy_Kelompok_7_SIM` (dulu `rendyjulio27/Konfy`).
 
 ## 4. Struktur folder
 

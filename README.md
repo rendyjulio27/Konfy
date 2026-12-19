@@ -13,7 +13,7 @@ pesanan & pelanggan (**CRM**), stok & pengadaan bahan (**SCM**), dan keuangan (*
 |---|---|
 | Website pelanggan | **https://konfy.sim-kelompok7.workers.dev** |
 | Panel admin (wajib login) | **https://konfy.sim-kelompok7.workers.dev/admin**. Akun online tidak ditulis di repo publik; minta ke kelompok. Untuk mencoba di komputer sendiri, pakai akun contoh di bagian 1 |
-| Repository | https://github.com/rendyjulio27/Konfy |
+| Repository | https://github.com/rendyjulio27/Konfy_Kelompok_7_SIM |
 
 Teknologi: Cloudflare Workers + Hono, Cloudflare D1 (SQLite), React + Vite + Tailwind CSS, TypeScript.
 
@@ -63,8 +63,8 @@ Semua ini terjadi tanpa input ganda. Uji otomatisnya: `npx tsx src/server/integr
 Butuh [Node.js](https://nodejs.org) versi 20 ke atas dan [Git](https://git-scm.com).
 
 ```bash
-git clone https://github.com/rendyjulio27/Konfy.git
-cd Konfy
+git clone https://github.com/rendyjulio27/Konfy_Kelompok_7_SIM.git
+cd Konfy_Kelompok_7_SIM
 npm install
 
 # siapkan database lokal (skema + data contoh)

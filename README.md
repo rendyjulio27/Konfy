@@ -1,9 +1,60 @@
-# Konfy
+# Konfy: Sistem Terintegrasi ERP–SCM–CRM untuk KONFY Shoescare
 
-Sistem terintegrasi **ERP–SCM–CRM** untuk KONFY Shoescare (tugas akhir SIM, kelompok 7).
-Aturan proyek lengkap ada di [`CLAUDE.md`](./CLAUDE.md). **Baca dulu sebelum mengerjakan apa pun.**
+Tugas akhir **Sistem Informasi Manajemen (SIM), Kelompok 7**, Bisnis Digital.
 
-Teknologi: Cloudflare Workers + Hono, Cloudflare D1 (SQLite), React + Vite + Tailwind, TypeScript.
+**KONFY Shoescare** adalah jasa perawatan premium sepatu, tas, dan helm di Tembalang, Semarang. Sisi pelanggannya
+sudah digital (pesan, bayar, tracking), tetapi stok bahan dan keuangan masih dicatat manual di Excel dan buku.
+Akibatnya stok tidak pasti, HPP per layanan tidak diketahui, dan owner menghitung laba secara manual tiap bulan.
+
+Projek ini membangun website Konfy yang **satu transaksi pelanggan otomatis memperbarui tiga modul**:
+pesanan & pelanggan (**CRM**), stok & pengadaan bahan (**SCM**), dan keuangan (**ERP**).
+
+| | Alamat |
+|---|---|
+| Website pelanggan | **https://konfy.sim-kelompok7.workers.dev** |
+| Panel admin (wajib login) | **https://konfy.sim-kelompok7.workers.dev/admin**. Akun online tidak ditulis di repo publik; minta ke kelompok. Untuk mencoba di komputer sendiri, pakai akun contoh di bagian 1 |
+| Repository | https://github.com/rendyjulio27/Konfy_Kelompok_7_SIM |
+
+Teknologi: Cloudflare Workers + Hono, Cloudflare D1 (SQLite), React + Vite + Tailwind CSS, TypeScript.
+
+### Fitur utama
+
+| Modul | Isi |
+|---|---|
+| **Website pelanggan** | Beranda, buat pesanan (layanan, jumlah pasang, tingkat kotor, add-on, kode promo & referral), invoice dengan pembayaran QRIS / GoPay / OVO / DANA / Virtual Account (simulasi), lacak pesanan dengan kode + nomor HP |
+| **CRM** (pesanan & pelanggan) | Daftar & detail pesanan dengan tahapan Pesanan Masuk → Tugaskan Kurir → Inspeksi → Tugaskan Technician → Packing → Selesai / Dibatalkan, data pelanggan & poin, ulasan & garansi cuci ulang, promo / voucher / referral, segmentasi pelanggan |
+| **SCM** (stok & pengadaan) | Master bahan (cair / satuan / alat), resep bahan per layanan, produksi batch sabun & parfum (modal per ml), pembelian & supplier, kartu stok, peringatan stok + saran jumlah belanja |
+| **ERP** (keuangan) | Ringkasan keuangan, pendapatan, HPP per pesanan, biaya operasional, arus kas, laporan laba-rugi (bisa diunduh), margin per layanan dengan peringatan target |
+| **Integrasi** | Bayar → pendapatan tercatat. Packing → stok bahan terpotong sesuai resep + HPP dihitung. Batal → pendapatan dibatalkan. Cuci ulang → bahan dipotong lagi sebagai biaya garansi. Tanggal 1 tiap bulan → komisi staf & dropper masuk biaya (Cron Trigger) |
+
+### Cara mencoba alur integrasinya
+
+1. Di website pelanggan, buka **Layanan**, buat pesanan, lalu bayar di halaman invoice (misalnya QRIS).
+2. Di panel admin: pesanan berstatus **Lunas** di CRM *Daftar Pesanan*, dan pendapatannya muncul di ERP *Pendapatan*.
+3. Majukan status pesanan sampai **Packing**: stok bahan berkurang di SCM *Kartu Stok*, dan HPP-nya muncul di ERP *HPP per Pesanan*.
+4. Ubah ke **Selesai**: poin pelanggan bertambah, dan laba pesanan masuk ERP *Laporan Laba-Rugi*.
+
+Semua ini terjadi tanpa input ganda. Uji otomatisnya: `npx tsx src/server/integrasi/uji/uji-integrasi.mts`
+(tujuh skenario uji + alur website, hasil di [`docs/uji-integrasi.md`](./docs/uji-integrasi.md)).
+
+### Anggota Kelompok 7
+
+- Pandu
+- Rafan Zahir Riza
+- Timur Ahmad
+- Rendy Julio L Tobing
+- Genico Ridho Sakti P.
+
+### Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [`CLAUDE.md`](./CLAUDE.md) | Aturan projek: masalah & solusi, aturan bisnis, rancangan modul, kontrak antar modul, skema data |
+| [`panduan-pengguna.md`](./panduan-pengguna.md) | Panduan pemakaian untuk owner & admin |
+| [`docs/uji-integrasi.md`](./docs/uji-integrasi.md) | Bukti uji integrasi ERP–SCM–CRM |
+| [`docs/survei-website-konfy.md`](./docs/survei-website-konfy.md) | Survei website Konfy asli sebagai acuan tampilan |
+| [`docs/rencana-website.md`](./docs/rencana-website.md) | Keputusan, pengerjaan, dan deploy website |
+| FigJam kelompok | Analisis as-is, akar masalah, proses to-be, rancangan modul & alur integrasi: https://www.figma.com/board/gdN5yFCXNPm8X7VI98m6Py |
 
 ---
 
@@ -12,8 +63,8 @@ Teknologi: Cloudflare Workers + Hono, Cloudflare D1 (SQLite), React + Vite + Tai
 Butuh [Node.js](https://nodejs.org) versi 20 ke atas dan [Git](https://git-scm.com).
 
 ```bash
-git clone https://github.com/rendyjulio27/Konfy.git
-cd Konfy
+git clone https://github.com/rendyjulio27/Konfy_Kelompok_7_SIM.git
+cd Konfy_Kelompok_7_SIM
 npm install
 
 # siapkan database lokal (skema + data contoh)
